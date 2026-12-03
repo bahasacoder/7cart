@@ -1,6 +1,6 @@
 "use client"
 import Image from "next/image";
-import nextSvg from "/next.svg";
+import nextSvg from "./next.svg";
 
 export default function Home() {
   return (
