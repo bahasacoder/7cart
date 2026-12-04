@@ -6,11 +6,10 @@
 @custom-variant dark (&:is(.dark *));
 /* Tailwind CSS v4 at-rule; suppress standard CSS lint warnings. */
 /* stylelint-disable at-rule-no-unknown */
+
 @theme inline {
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
-}
-@theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-sans);
