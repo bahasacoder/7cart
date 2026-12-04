@@ -16,5 +16,5 @@ export default function Home() {
   );
 }
 
-// export const instant = false
+export const instant = false
 

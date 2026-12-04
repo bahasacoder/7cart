@@ -30,11 +30,14 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
+        <>
         <ReduxProvider>
+          
           <StickyMenu />
           {children}
-        </ReduxProvider>
-        {/* <FooterPanel /> */} 
+          {/* <FooterPanel /> */} 
+        </ReduxProvider>        
+        </>
       </body>
     </html>
   );
