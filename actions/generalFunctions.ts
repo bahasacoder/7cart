@@ -14,29 +14,53 @@ export const formatRupiah = (value: number | string | null | undefined): string 
 };
 
 /**
- * Menghasilkan string acak alfanumerik (gunakan hanya di dalam event handler / useEffect)
+ * Membuat ID unik khusus item/sesi keranjang (aman untuk Next.js SSR/Prerender)
+ * Contoh output: "CART-8f92a1b4"
  */
-export function Str_Random(length: number): string {
-  if (length <= 0) return "";
+export function generateCartId(prefix: string = "CART"): string {
+  // Jika terpanggil di server saat prerender, kembalikan fallback statis
+  if (typeof window === "undefined") {
+    return `${prefix}-TEMP`;
+  }
 
+  // Gunakan crypto.randomUUID() bawaan browser modern jika tersedia
+  if (window.crypto?.randomUUID) {
+    const shortUuid = window.crypto.randomUUID().split("-")[0];
+    return `${prefix}-${shortUuid}`;
+  }
+
+  // Fallback jika browser lama
   const characters = "abcdefghijklmnopqrstuvwxyz0123456789";
-  let result = "";
+  let randomPart = "";
+  for (let i = 0; i < 8; i++) {
+    randomPart += characters.charAt(Math.floor(Math.random() * characters.length));
+  }
+  return `${prefix}-${randomPart}`;
+  // id: generateCartId("ITEM"), // Contoh hasil: "ITEM-3a9c10ef"
+}
 
-  // Gunakan crypto.getRandomValues jika tersedia di browser/Node modern agar lebih aman
-  if (typeof crypto !== "undefined" && crypto.getRandomValues) {
-    const randomValues = new Uint32Array(length);
-    crypto.getRandomValues(randomValues);
-    for (let i = 0; i < length; i++) {
-      result += characters.charAt(randomValues[i] % characters.length);
-    }
-    return result;
+/**
+ * Menghasilkan UUID v4 standar (contoh: "9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d")
+ * Aman untuk Next.js App Router & Static Export
+ */
+
+export function generateUUID(): string {
+  // Cegah pemanggilan crypto.randomUUID() saat proses prerender di server
+  if (typeof window === "undefined") {
+    return "00000000-0000-4000-8000-000000000000";
   }
 
-  for (let i = 0; i < length; i++) {
-    const randomInd = Math.floor(Math.random() * characters.length);
-    result += characters.charAt(randomInd);
+  // Gunakan crypto.randomUUID() standar jika tersedia (HTTPS / localhost)
+  if (typeof window.crypto?.randomUUID === "function") {
+    return window.crypto.randomUUID();
   }
-  return result;
+
+  // Fallback standar UUID v4 jika diakses via HTTP lokal (non-HTTPS)
+  return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (char) => {
+    const r = (Math.random() * 16) | 0;
+    const v = char === "x" ? r : (r & 0x3) | 0x8;
+    return v.toString(16);
+  });
 }
 
 // export function formatRibuan(amount: number): string {

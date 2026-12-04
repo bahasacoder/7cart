@@ -5,7 +5,7 @@ import { ShoppingBag, Sparkles, Check } from "lucide-react";
 import Image from "next/image";
 import { useDispatch } from "react-redux";
 import { addItemToCart } from "@/lib/features/cart/cartSlice"; // Sesuaikan path cartSlice Anda
-import { Str_Random, formatRibuan, formatRupiah } from "@/actions/generalFunctions"
+import { generateCartId, formatRibuan, formatRupiah } from "@/actions/generalFunctions"
 
 export interface ProductItem {
   id: number;
@@ -63,14 +63,14 @@ const PRODUCTS: ProductItem[] = [
 
 export default function HotTwoProducts() {
   const dispatch = useDispatch();
-  const [idList, setIdList] = useState<string>(() => Str_Random(4));
+  const [idList, setIdList] = useState<string>(() => generateCartId("LIST"));
   const [itemProduct, setItemProduct] = useState<any[]>([]);
   // State untuk efek animasi tombol per produk & notifikasi toast
   const [addedItemId, setAddedItemId] = useState<string | null>(null);
   const [toastProduct, setToastProduct] = useState<string | null>(null);
 
  const handleAddToCart = (product: ProductItem, hargaAkhir: number) => {
-   const newIdList = Str_Random(4);
+   const newIdList = generateCartId("LIST");
    setIdList(newIdList);
     const qty = 1; // Default quantity 1 saat klik dari kartu produk
     const hargaItemNum = Number(product.hargaItem);
