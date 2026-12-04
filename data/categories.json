@@ -1,0 +1,70 @@
+{
+  "categories": [
+    {
+      "id": "ayam",
+      "name": "Ayam Kampung",
+      "href": "/produk?kategori=ayam-kampung",
+      "img": "https://cdn.jsdelivr.net/gh/free-whiteboard-online/Free-Erasorio-Alternative-for-Collaborative-Design@9d083315f938e6eabd384cc2dabd5c33555505d6/uploads/2026-02-11T14-13-42-800Z-c5n04a1li.png"
+    },
+    {
+      "id": "daging",
+      "name": "Daging Segar",
+      "href": "/produk?kategori=daging",
+      "img": "https://cdn.jsdelivr.net/gh/free-whiteboard-online/Free-Erasorio-Alternative-for-Collaborative-Design@03df35933b7920efa6337a6c3775627938a37dce/uploads/2026-02-11T14-18-22-934Z-z2r7xcqan.png"
+    },
+    {
+      "id": "sayuran",
+      "name": "Sayuran",
+      "href": "/produk?kategori=sayuran",
+      "img": "https://cdn.jsdelivr.net/gh/free-whiteboard-online/Free-Erasorio-Alternative-for-Collaborative-Design@fc9e77bc8d51f219b0e7b9cca98abc908e8f73fc/uploads/2026-02-11T14-19-03-054Z-tiyxhpjc3.png"
+    },
+    {
+      "id": "buahan",
+      "name": "Buah-Buahan",
+      "href": "/produk?kategori=buah",
+      "img": "https://cdn.jsdelivr.net/gh/free-whiteboard-online/Free-Erasorio-Alternative-for-Collaborative-Design@796ead94bb9b817760616171544df707c542cd11/uploads/2026-02-11T14-19-36-856Z-66don9pre.png"
+    },
+    {
+      "id": "ikan",
+      "name": "Ikan Segar",
+      "href": "/produk?kategori=ikan",
+      "img": "https://cdn.jsdelivr.net/gh/free-whiteboard-online/Free-Erasorio-Alternative-for-Collaborative-Design@aa8d1d81672b448fcb838c8c99855f9bd3252af8/uploads/2026-02-11T14-20-21-277Z-36ks3b0zj.png"
+    },
+    {
+      "id": "minuman",
+      "name": "Minuman",
+      "href": "/produk?kategori=minuman",
+      "img": "https://cdn.jsdelivr.net/gh/free-whiteboard-online/Free-Erasorio-Alternative-for-Collaborative-Design@6ca15a4efb6997d5fe31874abfcf3756494bb2cb/uploads/2026-02-11T14-20-51-492Z-ptgs1pvf4.png"
+    },
+    {
+      "id": "rempah",
+      "name": "Rempah-Rempah",
+      "href": "/produk?kategori=rempah",
+      "img": "https://cdn.jsdelivr.net/gh/free-whiteboard-online/Free-Erasorio-Alternative-for-Collaborative-Design@c08e3e6ee91e0c8fd383ba948996f996f2cf56e7/uploads/2026-02-11T14-21-57-766Z-n8tthkppf.png"
+    },
+    {
+      "id": "suplemen",
+      "name": "Suplemen",
+      "href": "/produk?kategori=suplemen",
+      "img": "https://cdn.jsdelivr.net/gh/free-whiteboard-online/Free-Erasorio-Alternative-for-Collaborative-Design@a43a6a8f5a26eb06674ac0937196b0823fe403b7/uploads/2026-02-11T14-11-52-491Z-g1rk9xcg5.png"
+    },
+    {
+      "id": "cookies",
+      "name": "Cookies",
+      "href": "/produk?kategori=cookies",
+      "img": "https://cdn.jsdelivr.net/gh/free-whiteboard-online/Free-Erasorio-Alternative-for-Collaborative-Design@9a6ac4e0bbaf9412a4056de8bc367f486cfbcd04/uploads/2026-02-11T14-22-41-494Z-va2twml1j.png"
+    },
+    {
+      "id": "snack",
+      "name": "Snack",
+      "href": "/produk?kategori=snack",
+      "img": "https://cdn.jsdelivr.net/gh/free-whiteboard-online/Free-Erasorio-Alternative-for-Collaborative-Design@12d4ff02d7c9a149f9dd705cc6897c6c01bc62f7/uploads/2026-02-11T14-23-21-052Z-acqwn5si0.png"
+    },
+    {
+      "id": "bibit",
+      "name": "Bibit Unggul",
+      "href": "/produk?kategori=bibit",
+      "img": "https://cdn.jsdelivr.net/gh/free-whiteboard-online/Free-Erasorio-Alternative-for-Collaborative-Design@d1ce77fb694d4419abeff3afdba3d0a1fbfce3c9/uploads/2026-02-11T14-23-51-117Z-c6lsq3psv.png"
+    }
+  ]
+}

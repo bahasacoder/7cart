@@ -1,18 +1,21 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Inter, Space_Grotesk } from "next/font/google";
 import "./globals.css";
 import ReduxProvider from "./ReduxProvider";
-import StickyMenu from "@/components/header/StickyMenu"
-// import FooterPanel from "@/components/blocks/footer/footer-panel";
+import StickyMenu from "@/components/header/StickyMenu";
+import { Suspense } from "react";
+import FooterPanel from "@/components/footer/footer-panel";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const inter = Inter({
+  variable: "--font-inter",
   subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const spaceGrotesk = Space_Grotesk({
+  variable: "--font-space-grotesk",
   subsets: ["latin"],
+  weight: ["600", "700"],
 });
 
 export const metadata: Metadata = {
@@ -26,23 +29,18 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="id">
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+        className={`${inter.variable} ${spaceGrotesk.variable} font-sans antialiased`}
       >
-        <>
         <ReduxProvider>
-          
-          <StickyMenu />
+          <Suspense fallback={<div className="h-16 w-full" />}>
+            <StickyMenu />
+          </Suspense>
           {children}
-          {/* <FooterPanel /> */} 
-        </ReduxProvider>        
-        </>
+          <FooterPanel />
+        </ReduxProvider>
       </body>
     </html>
   );
 }
-
-// export const instant = false
-
-

@@ -1,19 +1,20 @@
-// /app/store/ReduxProvider.js
-'use client';
+'use client'
 
-import { Provider } from 'react-redux';
-import { persistStore } from "redux-persist";
-import { PersistGate } from 'redux-persist/integration/react';
-import { store, persistor } from '@/lib/store';
+import { Provider } from 'react-redux'
+import { PersistGate } from 'redux-persist/integration/react'
+import { store, persistor } from '@/lib/store' // sesuaikan dengan path store Anda
 
-
-export default function ReduxProvider({ children, }: {
-  children: React.ReactNode;})  {
+export default function ReduxProvider({
+  children,
+}: {
+  children: React.ReactNode
+}) {
   return (
     <Provider store={store}>
+      {/* Gunakan function child agar {children} tetap dirender saat SSR/Prerender */}
       <PersistGate loading={null} persistor={persistor}>
-            {children}
+        {() => children}
       </PersistGate>
     </Provider>
-  );  
+  )
 }

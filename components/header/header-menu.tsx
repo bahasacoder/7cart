@@ -62,19 +62,22 @@ const Sheet = ({ children }: { children: ReactNode }) => {
 
 type SheetControlProps = {
   asChild?: boolean
+  className?: string
   children?: ReactNode
   render?: ReactElement
 }
 
-const SheetTrigger = ({ asChild, children, render }: SheetControlProps) => {
+const SheetTrigger = ({ asChild, className, children, render }: SheetControlProps) => {
   const { open, setOpen } = useSheet()
   const target = render ?? children
   if ((render || asChild) && isValidElement(target)) {
     const child = target as ReactElement<{
       onClick?: (event: any) => void
       children?: ReactNode
+      className?: string
     }>
     return cloneElement(child, {
+      className: cn(child.props.className, className),
       children: render ? children : child.props.children,
       onClick: (event) => {
         child.props.onClick?.(event)
@@ -82,7 +85,7 @@ const SheetTrigger = ({ asChild, children, render }: SheetControlProps) => {
       },
     })
   }
-  return <button onClick={() => setOpen(!open)}>{children}</button>
+  return <button className={className} onClick={() => setOpen(!open)}>{children}</button>
 }
 
 const SheetClose = ({ asChild, children }: SheetControlProps) => {
@@ -185,6 +188,34 @@ const HeaderMenu = ({ navigationData, className }: HeaderProps) => {
       window.removeEventListener('scroll', handleScroll)
     }
   }, [])
+
+  // 1. Tambahkan state ini di bagian atas komponen StickyMenu / Header Anda:
+  const [isMounted, setIsMounted] = useState(false);
+
+  useEffect(() => {
+    setIsMounted(true);
+  }, []);
+
+  const displayCount = isMounted ? totalItemsCount : 0;
+
+  function buttonVariants({ variant, size }: { variant: string; size: string }): string {
+    const variants: Record<string, string> = {
+      default: 'bg-primary text-primary-foreground hover:bg-primary/90',
+      destructive: 'bg-destructive text-white hover:bg-destructive/90',
+      outline: 'border border-input bg-background hover:bg-accent hover:text-accent-foreground',
+      secondary: 'bg-secondary text-secondary-foreground hover:bg-secondary/80',
+      ghost: 'hover:bg-accent hover:text-accent-foreground',
+      link: 'text-primary underline-offset-4 hover:underline',
+    }
+    const sizes: Record<string, string> = {
+      default: 'h-9 px-4 py-2',
+      sm: 'h-8 rounded-md px-3 text-xs',
+      lg: 'h-10 rounded-md px-6',
+      icon: 'size-9',
+    }
+
+    return `inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 ${variants[variant] ?? variants.default} ${sizes[size] ?? sizes.default}`
+  }
 
   return (
     <header
@@ -346,26 +377,23 @@ const HeaderMenu = ({ navigationData, className }: HeaderProps) => {
                 <TooltipTrigger
                   render={
                     <SheetTrigger
-                      render={
-                        <Button
-                          variant='outline'
-                          size='icon'
-                          className='relative size-9 rounded-full sm:size-10'
-                        />
-                      }
+                      className={cn(
+                        buttonVariants({ variant: 'outline', size: 'icon' }),
+                        'border-border/70 bg-background/80 hover:bg-accent relative size-9 rounded-full shadow-2xs backdrop-blur-xs transition-all sm:size-10'
+                      )}
                     />
                   }
                 >
                   <ShoppingCartIcon className='size-4' />
                   <span className='sr-only'>Keranjang Belanja</span>
 
-                  {totalItemsCount > 0 && (
-                    <span className='bg-primary text-primary-foreground absolute -top-1.5 -right-1.5 flex size-5 items-center justify-center rounded-full text-[11px] font-semibold'>
-                      {totalItemsCount > 99 ? '99+' : totalItemsCount}
-                    </span>
-                  )}
-                </TooltipTrigger>
-                <TooltipContent>Cart ({ totalItemsCount })</TooltipContent>
+                  {displayCount > 0 && (
+                      <span className='bg-primary text-primary-foreground ring-background absolute -top-1 -right-1 flex size-5 items-center justify-center rounded-full text-[10px] font-bold ring-2'>
+                        {displayCount > 99 ? '99+' : displayCount}
+                      </span>
+                    )}
+                  </TooltipTrigger>
+                  <TooltipContent>Keranjang ({displayCount})</TooltipContent>
               </Tooltip>
 
               <SheetContent className='flex w-full flex-col p-0 sm:max-w-md'>
