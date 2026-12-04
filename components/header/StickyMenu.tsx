@@ -1,5 +1,5 @@
 import HeaderMenu from './header-menu'
-import type { NavigationSection } from './menu-navigation'
+import type { NavigationSection } from './desktop-navigation'
 import navigationData from '@/data/stickyMenu.json'
 
 // const navigationData: NavigationSection[] = ... // Load this from your JSON file or define it directly
