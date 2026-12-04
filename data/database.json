@@ -1,0 +1,121 @@
+{
+  "products": [
+    {
+      "idProduct": "PROD-269062b1-c936-440c-b85c-023ad3b4709e",
+      "productName": "Ayam Kampung Pejantan",
+      "productSlug": "ayam-kampung-pejantan",
+      "productImages": ["https://images.pexels.com/photos/9753326/pexels-photo-9753326.jpeg"],
+      "categories": ["daging", "meat"],
+      "teaser": "Para pemilik rumah makan dan katering banyak yang beralih ke Ayam Kampung Pejantan karena serat dagingnya yang kokoh namun tetap lembut saat digigit. Mau diungkep bumbu kuning, dibakar madu, atau dijadikan sop bening hangat, rasa gurih aslinya langsung keluar tanpa perlu banyak penyedap!",
+      "descriptions": "Daging kesat, gurih khas ayam kampung, rendah lemak, dan cepat empuk. Cocok buat stok lauk di kulkas atau masak spesial hari ini.",
+      "specification": "Kenalan dulu sama Ayam Kampung Pejantan! 🐓✨",
+      "satuan": "ekor",
+      "productItems": [
+        { "idItem": "ITEM-6c2070ba", "namaItem": "Spesial", "imagesItem": ["https://images.pexels.com/photos/9753326/pexels-photo-9753326.jpeg", "https://iili.io/oHk2Jyu.md.jpg"], "size": "1200", "unit": "ekor", "netto": "999", "dimensi": "25cm x 25cm x 25cm", "hargaItem": 80000, "hargaDiskon": 0, "nilaiDiskon": 0, "stokItem": 5, "fitur": ["premium"] },
+        { "idItem": "ITEM-497041ff", "namaItem": "Eksklusif", "imagesItem": ["https://iili.io/oHk3XOg.md.jpg", "https://iili.io/oHk3GUP.md.jpg"], "size": "1500", "unit": "ekor", "netto": "1000", "dimensi": "25cm x 25cm x 25cm", "hargaItem": 100000, "hargaDiskon": 0, "nilaiDiskon": 0, "stokItem": 4, "fitur": ["premium"] }
+      ]
+    },
+    {
+      "idProduct": "PROD-3650e2eb-66d5-4da1-9cfb-146e83b3a214",
+      "productName": "Indukan AKA Betina",
+      "productSlug": "indukan-aka-betina",
+      "productImages": ["https://images.pexels.com/photos/34344355/pexels-photo-34344355.jpeg"],
+      "categories": ["daging", "meat"],
+      "teaser": "Indukan ayam kampung betina asli usia produktif yang sehat, lincah, dan siap bertelur. Diseleksi ketat dari indukan unggul dengan daya tahan tubuh kuat untuk menghasilkan bibit berkualitas tinggi.",
+      "descriptions": "Ingin cetak bibit DOC ayam kampung sendiri di kandang tanpa bergantung terus pada pasokan luar? Kuncinya ada pada kualitas indukan betina yang sehat dan rajin bertelur!",
+      "specification": "Bisa beli satuan (eceran) maupun paket koloni (1 pejantan + beberapa betina)!",
+      "satuan": "ekor",
+      "productItems": [
+        { "idItem": "ITEM-700cd608", "namaItem": "lite", "imagesItem": ["https://images.pexels.com/photos/8222794/pexels-photo-8222794.jpeg"], "size": "999", "unit": "ekor", "netto": "999", "dimensi": "25cm x 25cm x 25cm", "hargaItem": 80000, "hargaDiskon": 0, "nilaiDiskon": 0, "stokItem": 5,  "fitur": ["premium"] },
+        { "idItem": "ITEM-431196e7", "namaItem": "maxi", "imagesItem": ["https://images.pexels.com/photos/5359826/pexels-photo-5359826.jpeg"], "size": "1000", "unit": "ekor", "netto": "1000", "dimensi": "25cm x 25cm x 25cm", "hargaItem": 100000, "hargaDiskon": 0, "nilaiDiskon": 0, "stokItem": 5, "fitur": ["premium"] }
+      ]
+    },
+    {
+      "idProduct": "PROD-05b38a6e-42da-4f5d-95c5-ce979ed60055",
+      "productName": "Anakan Ayam Kampung",
+      "productSlug": "anakan-ayam-kampung",
+      "productImages": ["https://images.pexels.com/videos/10130696/pexels-photo-10130696.jpeg"],
+      "categories": ["daging", "meat"],
+      "teaser": "Sukses panen ayam kampung dimulai dari memilih bibit yang tepat! Temukan bibit terbaik anda di tempat kami. Daya tahan tubuh kuat, cepat beradaptasi, dan siap dibudidayakan untuk hasil panen maksimal.",
+      "descriptions": "Anakan / Bibit Ayam Kampung Asli berkualitas premium langsung dari peternakan.",
+      "specification": "Isi bervariasi, Kemasan aman",
+      "satuan": "ekor",
+      "productItems": [
+        { "idItem": "ITEM-543d84bd", "namaItem": "100 gr", "imagesItem": ["https://images.pexels.com/photos/37158487/pexels-photo-37158487.jpeg"], "size": "100", "unit": "ekor", "netto": "100", "dimensi": "15cm x 15cm x 15cm", "hargaItem": 15000, "hargaDiskon": 0, "nilaiDiskon": 0, "stokItem": 15, "fitur": ["premium"] },
+        { "idItem": "ITEM-896e4e44", "namaItem": "200 gr", "imagesItem": ["https://images.pexels.com/photos/24821475/pexels-photo-24821475.jpeg"], "size": "200", "unit": "ekor", "netto": "200", "dimensi": "15cm x 15cm x 15cm", "hargaItem": 20000, "hargaDiskon": 0, "nilaiDiskon": 0, "stokItem": 15, "fitur": ["premium"] },  
+        { "idItem": "ITEM-a9ddd059", "namaItem": "300 gr", "imagesItem": ["https://images.pexels.com/photos/32811480/pexels-photo-32811480.jpeg"], "size": "300", "unit": "ekor", "netto": "300", "dimensi": "15cm x 15cm x 15cm", "hargaItem": 25000, "hargaDiskon": 0, "nilaiDiskon": 0, "stokItem": 15, "fitur": ["premium"] },
+        { "idItem": "ITEM-4e61f19f", "namaItem": "400 gr", "imagesItem": ["https://images.pexels.com/photos/33378086/pexels-photo-33378086.jpeg"], "size": "400", "unit": "ekor", "netto": "400", "dimensi": "15cm x 15cm x 15cm", "hargaItem": 30000, "hargaDiskon": 0, "nilaiDiskon": 0, "stokItem": 15, "fitur": ["premium"] },
+        { "idItem": "ITEM-45abe4fa", "namaItem": "500 gr", "imagesItem": ["https://images.pexels.com/photos/4130692/pexels-photo-4130692.jpeg"], "size": "500", "unit": "ekor", "netto": "500", "dimensi": "15cm x 15cm x 15cm", "hargaItem": 35000, "hargaDiskon": 0, "nilaiDiskon": 0, "stokItem": 15, "fitur": ["premium"] }
+      ]
+    },
+    {
+      "idProduct": "PROD-138dc19c-52aa-4d53-b295-59e324d68a85",
+      "productName": "DOC Ayam Kampung",
+      "productSlug": "doc-ayam-kampung",
+      "productImages": ["https://cdn.jsdelivr.net/gh/free-whiteboard-online/Free-Erasorio-Alternative-for-Collaborative-Design@5836d3cfdc6d204d154b7992ff888b6df3e6759e/uploads/2026-02-12T05-51-25-172Z-bqpydx82p.png"],
+      "categories": ["daging", "meat"],
+      "teaser": "Bibit Unggul DOC Ayam Kampung Asli – Sehat, Lincah, dan Siap Tumbuh. Dihasilkan dari indukan pilihan yang dipelihara secara alami tanpa hormon pertumbuhan maupun bahan kimia berbahaya.",
+      "descriptions": "Mulai kesuksesan ternak Anda dari bibit terbaik. DOC Ayam Kampung kami ditetaskan dari indukan pilihan yang dipelihara secara alami tanpa hormon pertumbuhan maupun bahan kimia berbahaya.",
+      "specification": "Isi bervariasi, Kemasan aman",
+      "satuan": "ekor",
+      "productItems": [
+        { "idItem": "ITEM-4169fce8", "namaItem": "3 ekor", "imagesItem": ["https://images.pexels.com/videos/12315334/pexels-photo-12315334.jpeg"], "size": "3", "unit": "ekor", "netto": "3", "dimensi": "15cm x 15cm x 15cm", "hargaItem": 30000, "hargaDiskon": 0, "nilaiDiskon": 0, "stokItem": 10, "fitur": ["premium"] },
+        { "idItem": "ITEM-1fb54640", "namaItem": "5 ekor", "imagesItem": ["https://images.pexels.com/photos/37884860/pexels-photo-37884860.jpeg"], "size": "5", "unit": "ekor", "netto": "5", "dimensi": "15cm x 15cm x 15cm", "hargaItem": 50000, "hargaDiskon": 0, "nilaiDiskon": 0, "stokItem": 8, "fitur": ["premium"] },
+        { "idItem": "ITEM-ebface", "namaItem": "10 ekor", "imagesItem": ["https://images.pexels.com/photos/37884979/pexels-photo-37884979.jpeg"], "size": "10", "unit": "ekor", "netto": "10", "dimensi": "15cm x 15cm x 15cm", "hargaItem": 100000, "hargaDiskon": 10000, "nilaiDiskon": 10, "stokItem": 5, "fitur": ["premium"] },
+        { "idItem": "ITEM-4f1e51", "namaItem": "20 ekor", "imagesItem": ["https://images.pexels.com/photos/37734456/pexels-photo-37734456.jpeg"], "size": "20", "unit": "ekor", "netto": "20", "dimensi": "15cm x 15cm x 15cm", "hargaItem": 200000, "hargaDiskon": 40000, "nilaiDiskon": 20, "stokItem": 4, "fitur": ["premium"] },
+        { "idItem": "ITEM-b57d4f", "namaItem": "50 ekor", "imagesItem": ["https://images.pexels.com/photos/37324206/pexels-photo-37324206.jpeg"], "size": "50", "unit": "ekor", "netto": "50", "dimensi": "15cm x 15cm x 15cm", "hargaItem": 500000, "hargaDiskon": 150000, "nilaiDiskon": 30, "stokItem": 2, "fitur": ["premium"] }
+      ]
+    },
+    {
+      "idProduct": "PROD-d336f8b3-7b58-417f-9cf0-872038daba02",
+      "productName": "Telur Ayam Kampung",
+      "productSlug": "telur-ayam-kampung",
+      "productImages": ["https://images.pexels.com/photos/15384911/pexels-photo-15384911.jpeg"],
+      "categories": ["daging", "meat"],
+      "teaser": "Dihasilkan langsung dari sistem peternakan berkelanjutan (*free-range*) tanpa kurungan stres. Kaya akan kandungan Omega-3 alami, vitamin esensial, serta memiliki warna kuning telur oranye pekat yang khas. Higienis dan disortir langsung menggunakan tangan demi kualitas masakan terbaik.",
+      "descriptions": "Telur berkualitas premium langsung dari peternakan.",
+      "specification": "Isi bervariasi, Kemasan aman",
+      "satuan": "butir",
+      "productItems": [
+        { "idItem": "ITEM-2f6eb901", "namaItem": "1 butir", "imagesItem": ["https://images.pexels.com/videos/6288842/pexels-photo-6288842.jpeg"], "size": "1 butir", "unit": "butir", "netto": "1", "dimensi": "5cm x 5cm x 5cm", "hargaItem": 3000, "hargaDiskon": 300, "nilaiDiskon": 10, "stokItem": 15, "fitur": ["premium"] },
+        { "idItem": "ITEM-bf6eb902", "namaItem": "6 butir", "imagesItem": ["https://images.pexels.com/photos/40491199/pexels-photo-40491199.jpeg"], "size": "6 butir", "unit": "butir", "netto": "6", "dimensi": "15cm x 15cm x 5cm", "hargaItem": 15000, "hargaDiskon": 1500, "nilaiDiskon": 10, "stokItem": 15, "fitur": ["premium"] },
+        { "idItem": "ITEM-cf6eb901", "namaItem": "12 butir", "imagesItem": ["https://images.pexels.com/photos/4911784/pexels-photo-4911784.jpeg"], "size": "12 butir", "unit": "butir", "netto": "12", "dimensi": "20cm x 20cm x 5cm", "hargaItem": 30000, "hargaDiskon": 3000, "nilaiDiskon": 10, "stokItem": 15, "fitur": ["premium"] },
+        { "idItem": "ITEM-df6sb804", "namaItem": "24 butir", "imagesItem": ["https://images.pexels.com/photos/4911786/pexels-photo-4911786.jpeg"], "size": "24 butir", "unit": "butir", "netto": "24", "dimensi": "25cm x 25cm x 5cm", "hargaItem": 50000, "hargaDiskon": 5000, "nilaiDiskon": 10, "stokItem": 15, "fitur": ["premium"] },
+        { "idItem": "ITEM-cf6eb903", "namaItem": "12 butir", "imagesItem": ["https://images.pexels.com/photos/4911785/pexels-photo-4911785.jpeg"], "size": "12 butir", "unit": "butir", "netto": "12", "dimensi": "20cm x 20cm x 5cm", "hargaItem": 30000, "hargaDiskon": 3000, "nilaiDiskon": 10, "stokItem": 15, "fitur": ["premium"] },
+        { "idItem": "ITEM-df6eb904", "namaItem": "24 butir", "imagesItem": ["https://images.pexels.com/photos/12390124/pexels-photo-12390124.jpeg"], "size": "24 butir", "unit": "butir", "netto": "24", "dimensi": "25cm x 25cm x 5cm", "hargaItem": 50000, "hargaDiskon": 5000, "nilaiDiskon": 10, "stokItem": 15, "fitur": ["premium"] }
+      ]
+    },
+    {
+      "idProduct": "PROD-5fd3f354-fa58-4466-b413-a9006c2d5728",
+      "productName": "Ayam Kampung Frozen",
+      "productSlug": "ayam-kampung-frozen",
+      "productImages": ["https://images.pexels.com/photos/9016550/pexels-photo-9016550.jpeg"],
+      "categories": ["daging", "meat"],
+      "teaser": "Daging Ayam Kampung Asli yang dipotong segar dari peternakan langsung dan diproses secara cepat kemudian dibekukan sehingga kualitas daging ayam tetap terjaga.",
+      "descriptions": "Daging beku segar tanpa bahan pengawet.",
+      "specification": "Suhu penyimpanan -18 Derajat Celcius",
+      "satuan": "pcs",
+      "productItems": [
+        { "idItem": "ITEM-fe264eb2", "namaItem": "250 Gram", "imagesItem": ["https://cdn.jsdelivr.net/gh/free-whiteboard-online/Free-Erasorio-Alternative-for-Collaborative-Design@76d2f18cbbb5d6294cad122fbc5b62baf1d4f5ba/uploads/2026-02-12T07-03-40-599Z-su0xe2suz.png"], "size": "250 gr", "unit": "pcs", "netto": "250", "dimensi": "15cm x 15cm x 15cm", "hargaItem": 30000, "hargaDiskon": 0, "nilaiDiskon": 0, "stokItem": 15, "fitur": ["premium"] },
+        { "idItem": "ITEM-beb2df10", "namaItem": "500 Gram", "imagesItem": ["https://images.pexels.com/photos/10886018/pexels-photo-10886018.jpeg"], "size": "500 gr", "unit": "pcs", "netto": "500", "dimensi": "15cm x 15cm x 15cm", "hargaItem": 50000, "hargaDiskon": 0, "nilaiDiskon": 0, "stokItem": 15, "fitur": ["premium"] },
+        { "idItem": "ITEM-c24df728", "namaItem": "750 Gram", "imagesItem": ["https://images.pexels.com/photos/20089278/pexels-photo-20089278.jpeg"], "size": "750 gr", "unit": "pcs", "netto": "750", "dimensi": "20cm x 20cm x 20cm", "hargaItem": 75000, "hargaDiskon": 15000, "nilaiDiskon": 20, "stokItem": 15, "fitur": ["premium"] },
+        { "idItem": "ITEM-d24df704", "namaItem": "1000 Gram", "imagesItem": ["https://images.pexels.com/photos/8251004/pexels-photo-8251004.jpeg"], "size": "1000 gr", "unit": "pcs", "netto": "1000", "dimensi": "20cm x 20cm x 20cm", "hargaItem": 100000, "hargaDiskon": 20000, "nilaiDiskon": 20, "stokItem": 15, "fitur": ["premium"] }
+      ]
+    },
+    {
+      "idProduct": "PROD-13aeebd4-c18d-4817-9fc1-a27e4ffd2da9",
+      "productName": "Himel RCBO 1P+N",
+      "productSlug": "himel-rcbo-1pn",
+      "productImages": ["https://iili.io/nNdJLzP.jpg"],
+      "categories": ["Alat", "Listrik"],
+      "teaser": "Perlindungan optimal untuk instalasi listrik rumah Anda terhadap beban lebih dan kebocoran arus listrik.",
+      "descriptions": "Komponen listrik bersertifikasi internasional.",
+      "specification": "Tipe: RCBO, Kutub: 1P+N",
+      "productItems": [
+        { "idItem": "ITEM-7c31100e", "namaItem": "1P+N 6A", "imagesItem": ["https://iili.io/nNdJLzP.jpg"], "size": "6A", "unit": "item", "netto": "6A", "dimensi": "10cm x 10cm x 10cm", "hargaItem": 150000, "hargaDiskon": 0, "nilaiDiskon": 0, "stokItem": 15, "fitur": ["premium"] },
+        { "idItem": "ITEM-b497421a", "namaItem": "1P+N 10A", "imagesItem": ["https://iili.io/nNdJLzP.jpg"], "size": "10A", "unit": "item", "netto": "10A", "dimensi": "10cm x 10cm x 10cm", "hargaItem": 160000, "hargaDiskon": 0, "nilaiDiskon": 0, "stokItem": 15, "fitur": ["premium"] },
+        { "idItem": "ITEM-ccf6fb99", "namaItem": "1P+N 32A", "imagesItem": ["https://iili.io/nNdJLzP.jpg"], "size": "32A", "unit": "item", "netto": "32A", "dimensi": "10cm x 10cm x 10cm", "hargaItem": 170000, "hargaDiskon": 0, "nilaiDiskon": 0, "stokItem": 15, "fitur": ["premium"] }
+      ]
+    }
+  ]
+}
