@@ -1,3 +1,5 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
 import { LogIn, Menu } from "lucide-react";
@@ -34,23 +36,17 @@ export type NavigationSection = {
     }
 );
 
-const defaultNavigationData: NavigationSection[] = [
-  { title: "Beranda", href: "/" },
-  { title: "Produk", href: "/products" },
-];
-
 interface MobileNavigationProps {
   navigationData?: NavigationSection[];
 }
 
 export default function MobileNavigation({
-  navigationData = defaultNavigationData,
+  navigationData = [],
 }: MobileNavigationProps) {
   return (
     <div className="fixed bottom-0 left-0 z-50 w-full bg-white shadow-md lg:hidden">
       <div className="flex items-center justify-around py-2">
         <Sheet>
-          {/* Menggunakan buttonVariants langsung agar tidak terjadi nested <button> */}
           <SheetTrigger
             className={cn(
               buttonVariants({ variant: "ghost", size: "icon" }),
@@ -86,11 +82,9 @@ export default function MobileNavigation({
                     </span>
                   </div>
                 </SheetTitle>
-                <div className="sr-only">
-                  <SheetDescription>
-                    Menu navigasi utama PasarBone
-                  </SheetDescription>
-                </div>
+                <SheetDescription className="sr-only">
+                  Menu navigasi utama PasarBone
+                </SheetDescription>
               </SheetHeader>
 
               {/* Mobile Links */}
@@ -99,6 +93,7 @@ export default function MobileNavigation({
                   item.href !== undefined ? (
                     <SheetClose
                       key={item.title}
+                      nativeButton={false}
                       render={
                         <Link
                           href={item.href}
@@ -119,6 +114,7 @@ export default function MobileNavigation({
                         {item.items?.map((subItem) => (
                           <SheetClose
                             key={subItem.title}
+                            nativeButton={false}
                             render={
                               <Link
                                 href={subItem.href}
@@ -139,6 +135,7 @@ export default function MobileNavigation({
             {/* Mobile Drawer Footer */}
             <div className="bg-muted/30 border-t border-border/60 p-4">
               <SheetClose
+                nativeButton={false}
                 render={
                   <Link
                     href="/login"
