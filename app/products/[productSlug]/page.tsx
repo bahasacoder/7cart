@@ -7,9 +7,14 @@ import ProductDetailClient from "./ProductDetailClient";
 const allProducts: Product[] = database.products;
 
 // WAJIB di Server Component saat memakai output: "export"
+// export async function generateStaticParams() {
+//   return allProducts.map((product) => ({
+//     productSlug: product.productSlug,
+//   }));
+// }
 export async function generateStaticParams() {
   return allProducts.map((product) => ({
-    productSlug: product.productSlug,
+    productSlug: product.productSlug, // Sesuaikan nama key 'slug' dengan nama folder [slug] Anda
   }));
 }
 
