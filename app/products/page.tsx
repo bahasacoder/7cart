@@ -186,7 +186,7 @@ export default function ProductGridShop({
                   <div className="min-w-0 space-y-2">
                     <h3 className="line-clamp-1 text-base font-semibold text-zinc-900 transition-colors group-hover:text-indigo-600">
                       <a
-                        href={`/products/${product.productSlug}`}
+                        href={`/7cart/products/${product.productSlug}`}
                         onClick={(e) => {
                           if (onSelectProduct) {
                             e.preventDefault();
