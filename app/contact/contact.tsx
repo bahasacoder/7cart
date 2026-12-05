@@ -36,7 +36,7 @@ const DEFAULT_OPEN_FAQ = ["pengembalian"];
 export default function ContactUs() {
   return (
     <div className="w-full min-h-screen bg-background">
-      <div className="w-full max-w-6xl mx-auto px-4 py-8 md:p-12 space-y-12">
+      <div className="w-full max-w-x7l mx-auto px-4 py-8 md:p-12 space-y-12">
         {/* Header Banner */}
         <header className="w-full flex flex-col items-center justify-center py-12 px-6 text-center bg-stone-100 rounded-2xl">
           <h1 className="font-bold text-3xl md:text-5xl text-slate-900">

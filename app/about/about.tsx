@@ -43,7 +43,7 @@ const visionMissionItems: MissionItem[] = [
 export default function AboutUs() {
   return (
     <div className="w-full min-h-screen overflow-x-hidden bg-background">
-      <div className="w-full max-w-6xl mx-auto px-4 py-8 md:p-12 space-y-16">
+      <div className="w-full max-w-7xl mx-auto px-4 py-8 md:p-12 space-y-16">
         {/* Hero Header & Banner */}
         <section className="space-y-8">
 			<header className="w-full flex flex-col items-center justify-center py-12 px-6 text-center bg-stone-100 rounded-2xl">
