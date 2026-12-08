@@ -1,12 +1,16 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef, useMemo } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useAppSelector, useAppDispatch } from "@/lib/hooks"; // Sesuaikan dengan path hooks Redux Anda
-import { formatRibuan } from "@/actions/generalFunctions";
+import { useAppSelector, useAppDispatch } from "@/lib/hooks";
+import { useAmbilListItemCheckout } from "./checkoutFunctions";
+import { generateCartId } from "@/actions/generalFunctions";
 import YourOrderInfo from "./your-order-info";
 import PaymentMethodSelector from "./payment-methods";
+import { removeItemFromCart, removeCheckedItemsFromCart } from "@/lib/features/cart/cartSlice";
+import { clearCheckout } from "@/lib/features/checkout/checkoutSlice";
+import { addInvoice } from "@/lib/features/invoice/invoiceSlice";
 
 import {
   ArrowLeft,
@@ -20,6 +24,7 @@ import {
 } from "lucide-react";
 
 interface AddressForm {
+  idCustomer: string;
   fullName: string;
   phone: string;
   email: string;
@@ -31,6 +36,7 @@ interface AddressForm {
 }
 
 const initialPrimaryAddress: AddressForm = {
+  idCustomer: "",
   fullName: "",
   phone: "",
   email: "",
@@ -42,6 +48,7 @@ const initialPrimaryAddress: AddressForm = {
 };
 
 const initialSecondaryAddress: AddressForm = {
+  idCustomer: "",
   fullName: "",
   phone: "",
   email: "",
@@ -53,50 +60,71 @@ const initialSecondaryAddress: AddressForm = {
 };
 
 export default function CheckoutPage() {
+  // 1. ALL Hooks must be declared at the very top (no early returns allowed above this!)
   const router = useRouter();
   const dispatch = useAppDispatch();
 
-  // Ambil item keranjang dari Redux
-  const cartItems = useAppSelector((state) => state.cart.items) ?? [];
-
-  // State hydration-safe
-  const [mounted, setMounted] = useState(false);
-
-  // State Alamat Pertama (Wajib / Data Pribadi)
+  const [isMounted, setIsMounted] = useState(false);
+  const [customerId, setCustomerId] = useState("");
   const [primaryAddress, setPrimaryAddress] = useState<AddressForm>(
     initialPrimaryAddress
   );
-
-  // State Alamat Kedua (Opsional)
-  const [useSecondaryAddress, setUseSecondaryAddress] = useState<boolean>(false);
   const [secondaryAddress, setSecondaryAddress] = useState<AddressForm>(
     initialSecondaryAddress
   );
+  const [useSecondaryAddress, setUseSecondaryAddress] = useState<boolean>(false);
+  const [paymentMethod, setPaymentMethod] = useState<string>("ovo");
+  const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+  const [orderSuccess, setOrderSuccess] = useState<boolean>(false);
+  const [addInvoiceStatus, setAddInvoiceStatus] = useState<string>("idle");
+  const [lastInvoiceNumber, setLastInvoiceNumber] = useState<string>("");
 
-  // State Pengiriman & Pembayaran
-  const [shippingMethod, setShippingMethod] = useState<"reguler" | "express">(
-    "reguler"
+  const lockedCheckoutIdsRef = useRef<string[]>([]);
+
+  
+  // 2. Ambil state Cart & Checkout dari Redux
+  const cartItems = useAppSelector((state) => state.cart.items) ?? [];
+  const checkoutState = useAppSelector((state) => state.checkout);
+
+  const activeCheckoutId =
+    typeof checkoutState === "object" &&
+    checkoutState !== null &&
+    "idCheckout" in checkoutState
+      ? checkoutState.idCheckout
+      : undefined;
+      
+  
+  // 3. Ambil daftar item yang dicentang untuk checkout dari custom hook (1x saja)
+  const itemCheckoutData = useAmbilListItemCheckout(activeCheckoutId);
+  const { biayaPengiriman } = itemCheckoutData;
+  const checkedCheckoutItems = itemCheckoutData.getListItemCheckout;
+
+  // 4. Ekstrak array idList KHUSUS dari item yang di-checkout
+  const listIdCheckout = useMemo(
+    () =>
+      checkedCheckoutItems
+        .map((item) => item.idList)
+        .filter((id): id is string | number => id !== undefined && id !== null)
+        .map((id) => String(id)),
+    [checkedCheckoutItems]
   );
-  const [paymentMethod, setPaymentMethod] = useState("ovo");
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [orderSuccess, setOrderSuccess] = useState(false);
-
+  const idCheckout = checkoutState?.idCheckout;
+  
+  // 5. Client-only initialization (Hydration-safe)
   useEffect(() => {
-    setMounted(true);
+    const newCustomerId = generateCartId("CUST-");
+    setCustomerId(newCustomerId);
+    setPrimaryAddress((prev) => ({
+      ...prev,
+      idCustomer: prev.idCustomer || newCustomerId,
+    }));
+    setIsMounted(true);
   }, []);
 
-  // Kalkulasi Harga
-  const subtotal = cartItems.reduce((sum, item) => {
-    const price = Number(item.hargaItem) || 0;
-    const discount = Number(item.hargaDiskon) || 0;
-    const finalPrice =
-      discount > 0 && discount < price ? price - discount : price;
-    return sum + finalPrice * (Number(item.quantity) || 1);
-  }, 0);
-
-  const shippingCost =
-    cartItems.length === 0 ? 0 : shippingMethod === "express" ? 25000 : 12000;
-  const grandTotal = subtotal + shippingCost;
+  // 6. ONLY place early return AFTER every single Hook in the component has been called!
+  if (!isMounted) {
+    return null;
+  }
 
   const handlePrimaryChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
@@ -112,96 +140,15 @@ export default function CheckoutPage() {
     setSecondaryAddress((prev) => ({ ...prev, [name]: value }));
   };
 
-  const handleSubmitOrder = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (cartItems.length === 0) return;
-
-    setIsSubmitting(true);
-
-    // Tentukan alamat aktif yang digunakan untuk pengiriman
-    const activeShippingAddress = useSecondaryAddress
-      ? secondaryAddress
-      : primaryAddress;
-
-    const orderPayload = {
-      personalInfo: primaryAddress,
-      shippingAddress: activeShippingAddress,
-      isUsingSecondaryAddress: useSecondaryAddress,
-      shippingMethod,
-      paymentMethod,
-      items: cartItems,
-      subtotal,
-      shippingCost,
-      grandTotal,
-    };
-
-    console.log("Order Payload siap dikirim ke API:", orderPayload);
-
-    setTimeout(() => {
-      setIsSubmitting(false);
-      setOrderSuccess(true);
-      // Opsional: dispatch(clearCart()) setelah berhasil checkout
-    }, 1000);
-  };
-
-  // Mencegah hydration mismatch sebelum client siap
-  if (!mounted) {
-    return (
-      <div className="mt-20 min-h-screen bg-zinc-50 px-4 py-12 text-center text-sm text-zinc-500">
-        Memuat halaman checkout...
-      </div>
-    );
-  }
-
-  // Tampilan Sukses setelah Checkout
-  if (orderSuccess) {
-    return (
-      <div className="mt-20 flex min-h-[75vh] items-center justify-center bg-zinc-50 px-4 py-12">
-        <div className="w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-8 text-center shadow-xs">
-          <div className="mx-auto mb-4 flex size-14 items-center justify-center rounded-full bg-black text-white">
-            <Check className="size-7 stroke-[2.5]" />
-          </div>
-          <h2 className="text-2xl font-bold text-black">Pesanan Berhasil!</h2>
-          <p className="mt-2 text-sm leading-relaxed text-zinc-600">
-            Terima kasih,{" "}
-            <span className="font-semibold text-black">
-              {primaryAddress.fullName || "Pelanggan"}
-            </span>
-            . Pesanan Anda sedang diproses dan akan dikirim ke{" "}
-            <span className="font-semibold text-black">
-              {useSecondaryAddress
-                ? secondaryAddress.streetAddress
-                : primaryAddress.streetAddress}
-            </span>
-            .
-          </p>
-          <div className="mt-6 flex flex-col gap-2.5">
-            <Link
-              href="/products"
-              className="inline-flex w-full items-center justify-center rounded-xl bg-black px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-zinc-800"
-            >
-              Lanjut Belanja
-            </Link>
-            <Link
-              href="/"
-              className="inline-flex w-full items-center justify-center rounded-xl border border-zinc-300 bg-white px-5 py-3 text-sm font-semibold text-black transition-colors hover:border-black"
-            >
-              Kembali ke Beranda
-            </Link>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  function handleProcessCheckout(
-    event: React.MouseEvent<HTMLButtonElement>
-  ): void {
-    event.preventDefault();
-
-    if (isSubmitting || cartItems.length === 0) return;
+  // 4. Validasi Form terpusat
+  const validateCheckoutForm = (): boolean => {
+    if (checkedCheckoutItems.length === 0 || listIdCheckout.length === 0) {
+      window.alert("Tidak ada item checkout yang dipilih.");
+      return false;
+    }
 
     const requiredPrimaryFields = [
+      primaryAddress.idCustomer,
       primaryAddress.fullName,
       primaryAddress.phone,
       primaryAddress.email,
@@ -210,6 +157,7 @@ export default function CheckoutPage() {
       primaryAddress.province,
       primaryAddress.postalCode,
     ];
+
     const requiredSecondaryFields = useSecondaryAddress
       ? [
           secondaryAddress.fullName,
@@ -223,23 +171,132 @@ export default function CheckoutPage() {
 
     if (
       [...requiredPrimaryFields, ...requiredSecondaryFields].some(
-        (value) => !value.trim()
+        (value) => !value?.trim()
       )
     ) {
       window.alert("Mohon lengkapi semua informasi wajib sebelum checkout.");
-      return;
+      return false;
     }
 
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(primaryAddress.email)) {
       window.alert("Mohon masukkan alamat email yang valid.");
-      return;
+      return false;
     }
 
-    handleSubmitOrder(event as unknown as React.FormEvent);
-    // delete list item cart after checkout
-    // remove / upadte cartSlice
-  }
+    if (!paymentMethod) {
+      window.alert("Mohon pilih metode pembayaran terlebih dahulu.");
+      return false;
+    }
 
+    return true;
+  };
+
+  // 1. Fungsi pembuat nomor & data Invoice yang mengembalikan invoiceNumber
+  const createAndSaveInvoice = (invoiceData: Record<string, unknown>): string => {
+    const currentYear = new Date().getFullYear();
+    const randomDigits = String(Math.floor(Math.random() * 1_000_000)).padStart(
+      6,
+      "0"
+    );
+    const invoiceNumber = `INV-${currentYear}-${randomDigits}`;
+    const invoiceDate = new Date();
+    const expireDate = new Date(invoiceDate);
+    expireDate.setDate(expireDate.getDate() + 7);
+
+    dispatch(
+      addInvoice({
+        ...invoiceData,
+        id: invoiceNumber,
+        invoiceNumber,
+        idCustomer: primaryAddress.idCustomer,
+        invoiceDate: invoiceDate.toISOString(),
+        expireDate: expireDate.toISOString(),
+        items: checkedCheckoutItems,
+        totalAmount: itemCheckoutData.totalPayable,
+        status: paymentMethod === "cod" || paymentMethod === "pickup" ? "Menunggu Konfirmasi" : "Menunggu Pembayaran",
+        createdAt: new Date().toISOString(),
+      })
+    );
+    console.log("Invoice berhasil dibuat dan disimpan di Redux:", invoiceNumber, invoiceData);
+    return invoiceNumber;
+  };
+
+
+  // 5. Eksekusi Submit Order & Hapus HANYA item yang ada di listIdCheckout
+  const handleSubmitOrder = (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
+    if (isSubmitting) return;
+    if (!validateCheckoutForm()) return;
+
+    setIsSubmitting(true);
+
+    // Kunci snapshot ID & item checkout saat tombol ditekan
+  const frozenIds = [...listIdCheckout];
+  const frozenItems = [...checkedCheckoutItems];
+  lockedCheckoutIdsRef.current = frozenIds;
+
+    const activeShippingAddress = useSecondaryAddress
+      ? secondaryAddress
+      : primaryAddress;
+  
+    // Pastikan biaya kirim 0 jika metode pembayaran adalah "pickup" / ambil di toko
+    const finalShippingCost =
+      paymentMethod === "pickup" ? 0 : Number(itemCheckoutData.biayaPengiriman ?? 0);
+    const finalSubtotal = Number(itemCheckoutData.totalHargaCheckout ?? 0);
+    const finalDiscount = Number(itemCheckoutData.totalHargaDiskon ?? 0);
+    const finalPajak = Number(itemCheckoutData.totalBiayaPajak ?? 0);
+    const finalGrandTotal = Math.max(
+      0,
+      finalSubtotal - finalDiscount + finalPajak + finalShippingCost
+    );
+
+    const orderPayload = {
+      idCheckout: activeCheckoutId,
+      personalInfo: primaryAddress,
+      shippingAddress: activeShippingAddress,
+      isUsingSecondaryAddress: useSecondaryAddress,
+      paymentMethod,
+      items: frozenItems,
+      itemIds: frozenIds,
+      subtotal: finalSubtotal,
+      discount: finalDiscount,
+      tax: finalPajak,
+      shippingCost: finalShippingCost,
+      grandTotal: finalGrandTotal,
+    };
+
+    console.log("Order Payload siap dikirim ke API:", orderPayload);
+
+   setTimeout(() => {
+    // 1. Simpan Invoice ke Redux & simpan nomor invoice ke state lokal untuk layar sukses
+    const generatedInvoiceId = createAndSaveInvoice(orderPayload);
+    setLastInvoiceNumber(generatedInvoiceId);
+    
+    // Hapus HANYA item yang di-checkout dari cartSlice menggunakan frozenIds
+      console.log("Menghapus item checkout dari cartSlice:", frozenIds);
+      if (frozenIds.length > 0) {
+        dispatch(removeCheckedItemsFromCart(frozenIds));
+      }
+
+      // 2. Kosongkan checkoutSlice SETELAH item cart dihapus
+      dispatch(clearCheckout());
+       if (typeof window !== "undefined") {
+        localStorage.removeItem("user_shipping_price");
+      }
+
+      setIsSubmitting(false);
+      setOrderSuccess(true);
+    }, 800);
+
+    
+  };
+  // Handler klik tombol Proses Checkout (jika tombol berada di luar <form>)
+  const handleProcessCheckout = (
+    event: React.MouseEvent<HTMLButtonElement>
+  ): void => {
+    event.preventDefault();
+    handleSubmitOrder();
+  };
   return (
     <div className="mt-18 min-h-screen bg-zinc-50 py-10 font-sans text-black">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
@@ -312,6 +369,17 @@ export default function CheckoutPage() {
                       </div>
 
                       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                        <div className="hidden sm:block invisible">
+                          <input
+                            type="text"
+                            name="idCustomer"
+                            value={customerId}
+                            readOnly
+                            disabled
+                            className="w-full rounded-xl border border-zinc-300 bg-white px-3.5 py-2.5 text-sm text-black outline-hidden transition-colors focus:border-black"
+                          />  
+                        </div>  
+
                         <div className="sm:col-span-2">
                           <label className="mb-1.5 block text-xs font-semibold text-zinc-700">
                             Nama Lengkap *
@@ -584,7 +652,7 @@ export default function CheckoutPage() {
               </div>
                {/* Right Column: Sticky Order Summary (5/12 width on desktop) */}
               <aside className="lg:col-span-5 lg:sticky lg:top-6">
-                <YourOrderInfo />
+                <YourOrderInfo paymentMethod={paymentMethod} />
               </aside>
               
               </div>

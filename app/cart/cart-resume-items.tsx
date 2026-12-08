@@ -64,9 +64,11 @@ export default function CartResumeItems({ itemsChecked: initialItemsChecked }: C
       }
       return ""; // Default awal jika tidak ada data sama sekali
     });
+    const [isMounted, setIsMounted] = useState(false);
 
     // 3. Efek untuk mensinkronisasikan data jika Redux diperbarui dari luar komponen
     useEffect(() => {
+      setIsMounted(true);
       if (savedShippingPriceFromRedux !== undefined && savedShippingPriceFromRedux !== null) {
         const priceStr = String(savedShippingPriceFromRedux);
         setSelectedShippingPrice(priceStr);
@@ -120,80 +122,57 @@ export default function CartResumeItems({ itemsChecked: initialItemsChecked }: C
   }, 0);
 
   // Hasil akhir yang harus dibayar untuk item yang dicentang
-  // const totalPayChecked = totalHargaChecked - totalDiskonChecked;
-  const biayaPengiriman = Number(selectedShippingPrice) || 0;
-  const totalPayable = totalHargaCheckList - totalDiskonChecked + biayaPajak + biayaLayanan + biayaPengiriman ;
-    
-const handleProceedToCheckout = (itemsChecked: string[]) => {
-  if (itemsChecked.length > 0) {
-    console.log('Proceeding to checkout...', itemsChecked);
-    const selectedItems = itemsChecked.join(', ');
-    console.log(Array.isArray(itemsChecked));
+  // const totalPayChecked = totalHargaChecked - totalDiskonChecked; 
+  // Prevent locale mismatch between SSR (Node) and CSR (Browser)
+  const biayaPengirimanValue = isMounted && selectedShippingPrice
+    ? Number(selectedShippingPrice)
+    : 0;
+  const biayaPengiriman = isMounted && selectedShippingPrice
+    ? `Rp ${biayaPengirimanValue.toLocaleString("id-ID")}`
+    : "Rp 0";
+  const totalPayable = totalHargaCheckList - totalDiskonChecked + biayaPajak + biayaLayanan + biayaPengirimanValue;
+    const handleProceedToCheckout = (itemsChecked: string[]) => {
+      if (itemsChecked.length === 0) {
+        alert("Mohon pilih minimal satu item untuk melanjutkan ke checkout.");
+        return;
+      }
 
-    alert(`Proceeding to checkout with the following items: ${selectedItems}`);
+      // 1. Buat ID Checkout unik
+      const newCheckoutId = `CK-${generateCartId()}`;
+      setIdCheckout(newCheckoutId);
 
-    // 1. Buat ID Checkout baru dan simpan di variabel lokal
-    const newCheckoutId = `CK-${generateCartId()}`; // Gunakan generateCartId() untuk membuat ID unik
-    console.log('Generated Checkout ID:', newCheckoutId);
-    
-    // Tetap set state untuk penggunaan di luar fungsi ini jika diperlukan
-    setIdCheckout(newCheckoutId); 
+      // 2. Filter detail item dari cartItems berdasarkan idList yang dicentang
+      const checkoutItems = cartItems.filter(
+        (item) => item.idList !== undefined && itemsChecked.includes(String(item.idList))
+      );
 
-    const checkoutItems = cartItems.filter(
-      (item) => item.idList !== undefined && itemsChecked.includes(String(item.idList))
-    );
-    
-    const daftarListChecked = [];
-    const biayaPengirimanValue = Number(selectedShippingPrice) || 0;
-    const biayaPajakValue = Number(biayaPajak) || 0;                 
-    const biayaLayananValue = 0; 
+      // 3. Siapkan nilai biaya
+      const biayaPengirimanValue = Number(selectedShippingPrice) || 0;
+      const biayaPajakValue = Number(biayaPajak) || 0;
+      const biayaLayananValue = 0;
 
-    for (let i = 0; i < itemsChecked.length; i++) {
-      // 2. ✨ FIX: Pastikan menggunakan newCheckoutId (variabel lokal) di sini
-      const listBaru = {
-        id: i + 1,
-        nama: `List Ke-${i + 1}`,
-        idList: itemsChecked[i],    
-        idCheckout: newCheckoutId, // Menggunakan variabel lokal yang pasti ada nilainya
-        status: "Aktif"
+      // 4. Gabungkan ID tercentang tanpa duplikasi
+      const uniqueCheckedIds = Array.from(new Set([...itemChecked, ...itemsChecked]));
+      setNewItemsChecked(uniqueCheckedIds);
+
+      // 5. Susun payload lengkap untuk dikirim ke checkoutSlice
+      const checkoutPayload = {
+        idCheckout: newCheckoutId,
+        items: checkoutItems.map((item) => ({
+          ...item,
+          idCheckout: newCheckoutId,
+        })),
+        biayaPengiriman: biayaPengirimanValue,
+        biayaPajak: biayaPajakValue,
+        biayaLayanan: biayaLayananValue,
       };
-      daftarListChecked.push(listBaru);
-      console.log('daftarListChecked per item:', listBaru);
-    }
 
-    console.log('daftarList Dialog', daftarListChecked);
+      // Simpan data ke Redux checkoutSlice
+      dispatch(addItemToCheckout(checkoutPayload as any));
 
-    // Pastikan variabel itemChecked (tanpa 's') sudah didefinisikan di component Anda
-    const getItemsChecked = [...itemChecked, ...itemsChecked];
-    setNewItemsChecked(getItemsChecked);
-    
-    console.log('itemsChecked info:', itemsChecked, checkoutItems);
-
-    // 3. ✨ FIX: Kirim payload ke Redux menggunakan newCheckoutId
-    //addListToCheckout
-    const checkoutPayload = {
-      items: checkoutItems.map((item) => ({
-        ...item,
-        idCheckout: newCheckoutId, // Gunakan variabel lokal yang pasti ada nilainya
-      })),
-      biayaPengiriman: biayaPengirimanValue,
-      biayaPajak: biayaPajakValue,
-      biayaLayanan: biayaLayananValue
+      // Navigasi ke halaman checkout
+      router.push("/checkout");
     };
-    dispatch(addItemToCheckout(checkoutPayload as any)); // Gunakan 'as any' untuk menghindari error tipe data 
-
-    // Navigasi ke halaman checkout
-    //router.push('/order');
-    console.log('Navigating to checkout with ID:', newCheckoutId);
-    console.log('Checkout Payload:', checkoutPayload);
-    // const checkoutUrl = `/order?checkoutId=${newCheckoutId}`;
-    // router.push(checkoutUrl);
-    router.push('/checkout');
-    
-  } else {
-    alert('Please select at least one item to proceed to checkout.');
-  }
-};
 
 
   return (
@@ -249,7 +228,7 @@ const handleProceedToCheckout = (itemsChecked: string[]) => {
                                                   <select id="biaya_kirim" value={selectedShippingPrice} onChange={handleChangeShippingPrice}
                                                     className="block w-full px-3 py-0 bg-neutral-secondary-medium text-heading text-sm rounded-base focus:ring-brand focus:border-brand shadow-xs placeholder:text-body"
                                                   >
-                                                    <option>Pilih Pengiriman</option>
+                                                    <option value="">Pilih Pengiriman</option>
                                                     <option value="0">Ambil Sendiri</option>
                                                     <option value="5000">Kurir</option>                                                    
                                                     <option value="50000">Executive</option>
@@ -275,8 +254,9 @@ const handleProceedToCheckout = (itemsChecked: string[]) => {
                                     <div data-slot="card-content" className="cn-card-content flex flex-col items-start gap-3.5">
                                         <div className="flex w-full flex-col gap-3.5 mx-auto">
                                               <Button 
-                                                variant="default" className="rounded-full"
+                                                variant="default"
                                                 onClick={() => handleProceedToCheckout(initialItemsChecked.map((item) => item.idList))}
+                                                className="rounded-full flex w-full items-center justify-center rounded-lg bg-zinc-900 px-6 py-4 text-base font-semibold text-white shadow-sm transition-all hover:bg-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:cursor-not-allowed disabled:opacity-50"
                                               >
                                                 Checkout
                                               </Button>

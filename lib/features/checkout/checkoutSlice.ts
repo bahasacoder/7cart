@@ -158,10 +158,18 @@ const checkoutSlice = createSlice({
         
         // Masukkan items dan hitung otomatis total matematikanya
         state.items = items.map((item) => {
-          const newItem = { ...item, idCheckout };
-          recalculateTotals(newItem); // Memastikan totalHargaItem & totalHargaBayar terhitung
-          return newItem;
-        });
+        // Pastikan idList asli dari cart tetap dipertahankan (fallback ke id jika nama field berbeda)
+        const preservedIdList = item.idList ?? (item as any).id;
+
+        const newItem: CheckedItem = {
+          ...item,
+          idList: preservedIdList,
+          idCheckout,
+        };
+
+        recalculateTotals(newItem);
+        return newItem;
+      });
 
         // Hitung akumulasi grand total akhir
         updateSummary(state);

@@ -99,6 +99,41 @@ const cartSlice = createSlice({
       state.totalItems = totals.totalItems;
       state.totalPrice = totals.totalPrice;
     },
+    removeCheckedItemsFromCart: (
+      state: CartState,
+      action: PayloadAction<
+        Array<string | number | { idList?: string | number; id?: string | number }>
+      >
+    ) => {
+      const payloadArray = Array.isArray(action.payload) ? action.payload : [];
+      if (payloadArray.length === 0) return;
+
+      const checkedIdsSet = new Set(
+        payloadArray
+          .map((entry) => {
+            if (typeof entry === "object" && entry !== null) {
+              return entry.idList ?? entry.id;
+            }
+            return entry;
+          })
+          .filter((id): id is string | number => id !== undefined && id !== null)
+          .map((id) => String(id).trim())
+      );
+
+      state.items = state.items.filter((cartItem) => {
+        const currentCartId = cartItem.idList ?? (cartItem as { id?: string | number }).id;
+        if (currentCartId === undefined || currentCartId === null) return true;
+        return !checkedIdsSet.has(String(currentCartId).trim());
+      });
+
+      const totals = calculateTotals(state.items);
+      state.totalItems = totals.totalItems;
+      state.totalPrice = totals.totalPrice;
+
+      if (typeof window !== "undefined") {
+        localStorage.setItem("cart_items", JSON.stringify(state.items));
+      }
+    },
     onUpdateQuantity: (
       state: CartState,
       action: PayloadAction<{ idList: string; quantity: number }>,
@@ -169,6 +204,7 @@ const cartSlice = createSlice({
 export const { 
   addItemToCart, removeItemFromCart, 
   removeListItemFromCart, onUpdateQuantity, 
+  removeCheckedItemsFromCart, // <-- Tambahkan ekspor ini
   increaseQuantity, decreaseQuantity,
   clearCart } = cartSlice.actions;
 export default cartSlice.reducer;

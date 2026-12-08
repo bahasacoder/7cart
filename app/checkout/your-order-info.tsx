@@ -28,15 +28,18 @@ interface FormProps {
 }
 interface YourOrderInfoProps {
   onSelectionChange?: (selectedIds: Array<string | number>) => void;
+  paymentMethod?: string;
 }
 
-export default function YourOrderInfo({ onSelectionChange }: YourOrderInfoProps) {
+export default function YourOrderInfo({ onSelectionChange, paymentMethod  }: YourOrderInfoProps) {
 
     const dispatch = useDispatch();
     const router = useRouter();
 
     const [couponCode, setCouponCode] = useState('');
     const [ biayaPajak, setBiayaPajak ] = useState(0);
+
+    
     // 1. Ambil data biayaPengiriman dari checkoutSlice
     const biayaPengirimanFromStore = useAppSelector((state) => state.checkout.biayaPengiriman) ?? 0;
     const [biayaPengiriman, setBiayaPengiriman] = useState<number>(() => {
@@ -107,7 +110,7 @@ export default function YourOrderInfo({ onSelectionChange }: YourOrderInfoProps)
           return accumulator + Number(item.biayaPajak ?? 0) * Number(item.quantity ?? 0);
         }, 0);
     // 2. Menghitung total STOK barang yang tersedia
-    const totalStok = getListItemCheckout.reduce((acc: number, item: CheckoutItem) => {
+    const totalCheckoutItems = getListItemCheckout.reduce((acc: number, item: CheckoutItem) => {
       return acc + Number(item.quantity ?? 0);
     }, 0);
 
@@ -117,10 +120,19 @@ export default function YourOrderInfo({ onSelectionChange }: YourOrderInfoProps)
     );
 
 // 1. Initialize safely as "" so Server and Client HTML match during hydration
-const [selectedShippingPrice, setSelectedShippingPrice] = useState<string>("");
-
+  const [selectedShippingPrice, setSelectedShippingPrice] = useState<string>("");
+  const isPickup = paymentMethod === "pickup";
 // 2. Load saved localStorage value on client mount, or sync when Redux updates
+ // 1. Auto-set shipping to "0" (Ambil Sendiri) when paymentMethod is "pickup"
+  useEffect(() => {
+    if (paymentMethod === "pickup") {
+      setSelectedShippingPrice("0");
+      localStorage.setItem("user_shipping_price", "0");
+    }
+  }, [paymentMethod]);
+
 useEffect(() => {
+  
   const localSaved = localStorage.getItem("user_shipping_price");
 
   if (
@@ -187,7 +199,7 @@ const numericShippingPrice = Number(selectedShippingPrice || 0);
         <p className="text-xs sm:text-sm text-slate-600 flex flex-wrap items-center gap-1.5">
           <span>You have</span>
           <span className="font-semibold text-lime-900 bg-lime-900/10 px-2.5 py-0.5 rounded-full text-xs">
-            {totalStok} items
+            {totalCheckoutItems} items
           </span>
           <span>in your cart</span>
         </p>
@@ -265,7 +277,13 @@ const numericShippingPrice = Number(selectedShippingPrice || 0);
                     className="w-16 h-16 rounded-xl object-cover border border-stone-200/80 shrink-0 bg-stone-50"
                   />
                   <div className="flex flex-col gap-0.5 min-w-0">
-                    <p className="text-sm sm:text-base font-semibold text-slate-900 leading-snug truncate">
+                    <p 
+                      className="text-sm sm:text-base font-semibold text-slate-900 leading-snug truncate"
+                      onMouseEnter={(e) => {
+                        const el = e.currentTarget;
+                        el.title = el.scrollWidth > el.clientWidth ? el.textContent : "";
+                      }}
+                    >
                       {getlic?.productName}
                       {getlic?.idList ? ` (${getlic.idList})` : ""}
                     </p>

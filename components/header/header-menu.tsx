@@ -40,7 +40,6 @@ import { formatIDR } from '@/actions/generalFunctions';
 import { removeItemFromCart, onUpdateQuantity, increaseQuantity, decreaseQuantity, clearCart } from '@/lib/features/cart/cartSlice';
 import { useAppSelector, useAppDispatch } from "@/lib/hooks";
 
-
 type HeaderProps = {
   navigationData: NavigationSection[]
   className?: string
@@ -50,16 +49,13 @@ const HeaderMenu = ({ navigationData, className }: HeaderProps) => {
   const [isScrolled, setIsScrolled] = useState(false);
   const dispatch = useAppDispatch();
   const cartItems = useAppSelector((state) => state.cart.items) ?? [];
-  const totalItemsCount = cartItems.reduce(
-    (total, item) => total + (Number(item.quantity) || 0),
-    0
-  );
-  const subtotal = cartItems.reduce(
-    (sum, item) => sum + (Number(item.hargaItem) || 0) * item.quantity,
-    0
-  )
+  const checkedItems = useAppSelector((state) => state.checkout.items) ?? [];
+  const [mounted, setMounted] = useState(false);
+  const [isMounted, setIsMounted] = useState(false);
 
+  
   useEffect(() => {
+    setMounted(true);
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 0)
     }
@@ -71,15 +67,27 @@ const HeaderMenu = ({ navigationData, className }: HeaderProps) => {
       window.removeEventListener('scroll', handleScroll)
     }
   }, [])
+  
+  const totalItemsCount = cartItems.reduce(
+    (total, item) => total + (Number(item.quantity) || 0),
+    0
+  );
+  const subtotal = cartItems.reduce(
+    (sum, item) => sum + (Number(item.hargaItem) || 0) * item.quantity,
+    0
+  )
 
   // 1. Tambahkan state ini di bagian atas komponen StickyMenu / Header Anda:
-  const [isMounted, setIsMounted] = useState(false);
 
   useEffect(() => {
     setIsMounted(true);
   }, []);
 
-  const displayCount = isMounted ? totalItemsCount : 0;
+  const totalItemsCheckout = checkedItems.reduce((acc: number, item) => {
+        return acc + Number(item.quantity ?? 0);
+      }, 0);
+  const displayCountCart = isMounted ? totalItemsCount : 0;
+  const displayCountCheckout = isMounted ? totalItemsCheckout : 0;
 
   function buttonVariants({ variant, size }: { variant: string; size: string }): string {
     const variants: Record<string, string> = {
@@ -160,9 +168,9 @@ const HeaderMenu = ({ navigationData, className }: HeaderProps) => {
               >
                 <ShoppingCartIcon className="size-4" />
                 <span className="sr-only">Cart</span>
-                {displayCount > 0 && (
+                {displayCountCart > 0 && (
                   <span className="bg-primary text-primary-foreground ring-background absolute -top-1.5 -right-1.5 flex size-5 items-center justify-center rounded-full text-[10px] font-bold ring-2">
-                    {displayCount > 99 ? "99+" : displayCount}
+                    {displayCountCart > 99 ? "99+" : displayCountCart}
                   </span>
                 )}
               </Link>
@@ -176,11 +184,18 @@ const HeaderMenu = ({ navigationData, className }: HeaderProps) => {
             <Tooltip>
               <TooltipTrigger>
                 <Link
-                  href='/checkout'
-                  className='border-input bg-background hover:bg-accent hover:text-accent-foreground inline-flex size-9 items-center justify-center rounded-full border shadow-xs transition-colors'
+                  href="/checkout"
+                  className="relative border-input bg-background hover:bg-accent hover:text-accent-foreground inline-flex size-9 items-center justify-center rounded-full border shadow-xs transition-colors"
                 >
-                  <CreditCardIcon className='size-4' />
-                  <span className='sr-only'>Checkout</span>
+                  <CreditCardIcon className="size-4" />
+                  <span className="sr-only">Checkout</span>
+                  
+                  {/* Only render the badge after client hydration completes */}
+                  {mounted && displayCountCheckout > 0 && (
+                    <span className="bg-primary text-primary-foreground ring-background absolute -top-1.5 -right-1.5 flex size-5 items-center justify-center rounded-full text-[10px] font-bold ring-2">
+                      {displayCountCheckout > 99 ? "99+" : displayCountCheckout}
+                    </span>
+                  )}
                 </Link>
               </TooltipTrigger>
               <TooltipContent>Checkout</TooltipContent>

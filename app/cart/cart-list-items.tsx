@@ -8,6 +8,7 @@ import { addItemToCheckout } from '@/lib/features/checkout/checkoutSlice';
 import { removeListItemFromCart, removeItemFromCart, onUpdateQuantity, clearCart } from '@/lib/features/cart/cartSlice';
 
 import CartListItem from "./CartListItem";
+import { generateCartId } from '@/actions/generalFunctions';
 
 // 1. Definisikan tipe untuk props di Child
 interface CartComponentProps {
@@ -62,59 +63,56 @@ const displayTotalItems = mounted ? totalItems : 0;
         return prevChecked.filter((itemId) => itemId !== id);
       });
       onItemCheck(item, checked);
+      console.log(`Item ${item.name} (ID: ${id}) checked: ${checked}`);
     };
   
-   const handleProceedToCheckout = (itemsChecked: string[]) => {
-    if (itemsChecked.length > 0) {
-      // Implement the logic to proceed to checkout
-      console.log('Proceeding to checkout...', itemsChecked);
-      const selectedItems = itemsChecked.join(', ');
-      console.log(Array.isArray(itemsChecked));
+//
+const handleProceedToCheckout = (itemsChecked: Array<string | number>) => {
+  const normalizedCheckedIds = Array.isArray(itemsChecked)
+    ? itemsChecked.map((id) => String(id))
+    : [];
 
-      alert(`Proceeding to checkout with the following items: ${selectedItems}`);
+  if (normalizedCheckedIds.length === 0) {
+    alert("Mohon pilih minimal satu item untuk melanjutkan ke checkout.");
+    return;
+  }
 
-      const newCheckoutId = `CK-${Str_Random(3)}`;
-      setIdCheckout(newCheckoutId);
-      // cartItems = {items}
-      const checkoutItems = items.filter(
-        (item) => item.idList !== undefined && itemsChecked.includes(String(item.idList))
-      );
-      // pecah id checkbox menjadi tersendiri
-      const daftarListChecked = [];
-      const biayapajak = 0;
-      const biayaLayanan = 0;
-      const biayaPengiriman = 0;
+  // const selectedItems = itemsChecked.join(', ');
+  //     console.log(Array.isArray(itemsChecked));
 
-      // PERBAIKAN: Mengubah <= menjadi < dan menyamakan nama variabel itemChecked
-      for (let i = 0; i < itemsChecked.length; i++) {
-        // Buat objek baru di setiap putaran
-        const listBaru = {
-          id: i + 1,
-          nama: `List Ke-${i + 1}`, // Diubah ke i + 1 agar nama mulai dari "List Ke-1"
-          idList: itemsChecked[i],    // Mengambil nilai dari array ('sddsf', dll)
-          idCheckout: newCheckoutId,
-          biayapajak,
-          biayaLayanan,
-          biayaPengiriman,
-          status: "Aktif"
-        };
-        // Masukkan objek ke dalam array
-        daftarListChecked.push(listBaru);
-        console.log('daftarListChecked',listBaru )
-      }
+  // 1. Buat ID Checkout unik
+  const newCheckoutId = generateCartId("CK-"); // Atau gunakan generateCartId() jika tersedia
+  setIdCheckout(newCheckoutId);
 
-      console.log('daftarList Dialog', daftarListChecked);
+  // 2. Filter detail item lengkap dari state `items` berdasarkan idList yang dicentang
+  const checkoutItems = items.filter(
+    (item) => item.idList !== undefined && itemsChecked.includes(String(item.idList))
+  );
 
-      const checkedLists = {} 
-      const getItemsChecked = [...itemChecked, ...itemsChecked];
-      setNewItemsChecked(getItemsChecked);
-      console.log('itemsChecked', itemsChecked, checkoutItems);
-      // dispatch(addListToCheckout(checkoutItems as any)); daftarListChecked
-      dispatch(addItemToCheckout(daftarListChecked as any)); 
-    } else {
-      alert('Please select at least one item to proceed to checkout.');
-    }
+  if (checkoutItems.length === 0) {
+    alert("Item yang dipilih tidak ditemukan di keranjang.");
+    return;
+  }
+  // 3. Simpan ID yang dicentang tanpa duplikasi
+  const uniqueCheckedIds = Array.from(new Set([...itemChecked, ...normalizedCheckedIds]));
+  setNewItemsChecked(uniqueCheckedIds);
+
+  // 4. Susun payload lengkap (format seragam dengan cart-resume-items.tsx)
+  const checkoutPayload = {
+    idCheckout: newCheckoutId,
+    items: checkoutItems.map((item) => ({
+      ...item,
+      idCheckout: newCheckoutId,
+    })),
+    biayaPengiriman: 0, // Akan dihitung/diperbarui pada halaman checkout
+    biayaPajak: 0,
+    biayaLayanan: 0,
   };
+
+  // 5. Kirim data ke Redux checkoutSlice dan arahkan ke halaman checkout
+  dispatch(addItemToCheckout(checkoutPayload as any));
+  router.push("/checkout");
+};
 
   function handleClearCart(event: React.MouseEvent<HTMLButtonElement>): void {
     event.preventDefault();
@@ -207,8 +205,8 @@ const displayTotalItems = mounted ? totalItems : 0;
                     <button
                       type="button"
                       onClick={() => handleProceedToCheckout(itemsChecked)}
-                      disabled={true}
-                      className="flex w-full items-center justify-center rounded-lg bg-blue-600 px-6 py-3 text-base font-semibold text-white shadow-sm transition-all hover:bg-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:cursor-not-allowed disabled:opacity-50"
+                      disabled={false}
+                      className="flex w-full items-center justify-center rounded-lg bg-zinc-900 px-6 py-3 text-base font-semibold text-white shadow-sm transition-all hover:bg-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       Item Count to Checkout ({itemsChecked.length})
                     </button>
