@@ -18,6 +18,7 @@ import {
   MenuIcon,
   MinusIcon,
   PlusIcon,
+  PrinterIcon,
   ShoppingBagIcon,
   ShoppingCartIcon,
   Trash2Icon,
@@ -88,6 +89,10 @@ const HeaderMenu = ({ navigationData, className }: HeaderProps) => {
       }, 0);
   const displayCountCart = isMounted ? totalItemsCount : 0;
   const displayCountCheckout = isMounted ? totalItemsCheckout : 0;
+  // invoiceSlice.ts
+   // Mengambil state.invoice.items dengan fallback array kosong
+  const invoiceItems = useAppSelector((state) => state.invoice?.items) ?? [];
+  const displayCountInvoice = isMounted ? invoiceItems.length : 0;
 
   function buttonVariants({ variant, size }: { variant: string; size: string }): string {
     const variants: Record<string, string> = {
@@ -177,9 +182,6 @@ const HeaderMenu = ({ navigationData, className }: HeaderProps) => {
             </TooltipTrigger>
             <TooltipContent>Cart</TooltipContent>
           </Tooltip>
-
-
-
             {/* Checkout Button (Icon Only) */}
             <Tooltip>
               <TooltipTrigger>
@@ -199,6 +201,25 @@ const HeaderMenu = ({ navigationData, className }: HeaderProps) => {
                 </Link>
               </TooltipTrigger>
               <TooltipContent>Checkout</TooltipContent>
+            </Tooltip>
+            {/* Invoice Print Button (Link) */}
+            <Tooltip>
+              <TooltipTrigger>
+                <Link
+                  href="/invoice"
+                  className="border-input bg-background hover:bg-accent hover:text-accent-foreground relative inline-flex size-9 items-center justify-center rounded-full border shadow-xs transition-colors"
+                >
+                  <PrinterIcon className="size-4" />
+                  <span className="sr-only">Invoice Print</span>
+
+                  {displayCountInvoice > 0 && (
+                    <span className="bg-primary text-primary-foreground ring-background absolute -top-1.5 -right-1.5 flex size-5 items-center justify-center rounded-full text-[10px] font-bold ring-2">
+                      {displayCountInvoice > 99 ? "99+" : displayCountInvoice}
+                    </span>
+                  )}
+                </Link>
+              </TooltipTrigger>
+              <TooltipContent>Invoice Print</TooltipContent>
             </Tooltip>
 
             {/* Mobile Login Button (Icon Only) */}

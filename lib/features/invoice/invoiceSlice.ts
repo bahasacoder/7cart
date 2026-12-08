@@ -13,12 +13,14 @@ interface InvoiceItem {
 } 
 
 interface InvoiceState {
-  invoices: InvoiceItem[];
+  // invoices: InvoiceItem[];
+  items: InvoiceItem[];
 }
 
 // 2. Terapkan tipe data pada initialState
 const initialState: InvoiceState = {
-  invoices: [],
+  // invoices: [], 
+  items: [],
 };
 
 
@@ -28,35 +30,39 @@ const invoiceSlice = createSlice({
   reducers: {
     // ✨ PERBAIKAN PADA REDUCER PUSH:
     addInvoice: (state, action: PayloadAction<InvoiceItem>) => {
-      // Pastikan state.invoices selalu berupa array sebelum di-push (safety guard)
-      if (Array.isArray(state.invoices)) {
-        state.invoices.push(action.payload);
-      } else {
-        // Jika karena suatu alasan state rusak/berubah menjadi non-array, reset menjadi array baru
-        state.invoices = [action.payload];
+      if (!Array.isArray(state.items)) {
+        state.items = [];
+      }
+      const exists = state.items.some((item) => item.id === action.payload.id);
+      if (!exists) {
+        state.items.push(action.payload);
       }
     },
-     // Reducer pelengkap untuk reset/mengisi banyak data sekaligus
     setInvoices: (state, action: PayloadAction<InvoiceItem[]>) => {
-      state.invoices = Array.isArray(action.payload) ? action.payload : [];
+      state.items = Array.isArray(action.payload) ? action.payload : [];
     },
-
-    postInvoice: (state, action: PayloadAction<InvoiceItem>) => {
-      state.invoices.push(action.payload);
-    },
-    // Fungsi untuk memperbarui atau set ulang seluruh list invoice (misal setelah fetch API)
-    setInvoicesxx: (state, action: PayloadAction<InvoiceItem[]>) => {
-      state.invoices = action.payload;
-    },
-    // Fungsi untuk menghapus invoice berdasarkan ID
+    // ✅ Tambahkan reducer deleteInvoice ini:
     deleteInvoice: (state, action: PayloadAction<string>) => {
-      state.invoices = state.invoices.filter(item => item.id !== action.payload);
-    }
+      state.items = state.items.filter(
+        (inv) => String(inv.invoiceNumber) !== String(action.payload)
+      );
+
+      // Sinkronkan dengan localStorage jika ada
+      if (typeof window !== "undefined") {
+        localStorage.setItem("invoice_items", JSON.stringify(state.items));
+      }
+    },
+    clearInvoices: (state) => {
+      state.items = [];
+      if (typeof window !== "undefined") {
+        localStorage.removeItem("invoice_items");
+      }
+    },
   },
 });
 
 // Export action untuk digunakan di komponen (dispatch)
-export const { addInvoice, setInvoices, deleteInvoice } = invoiceSlice.actions;
+export const { addInvoice, setInvoices, deleteInvoice, clearInvoices } = invoiceSlice.actions;
 
 // Export reducer untuk didaftarkan di configureStore
 export default invoiceSlice.reducer;

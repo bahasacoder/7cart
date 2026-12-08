@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState, useRef, useMemo } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { redirect, useRouter } from "next/navigation";
 import { useAppSelector, useAppDispatch } from "@/lib/hooks";
 import { useAmbilListItemCheckout } from "./checkoutFunctions";
 import { generateCartId } from "@/actions/generalFunctions";
@@ -11,6 +11,7 @@ import PaymentMethodSelector from "./payment-methods";
 import { removeItemFromCart, removeCheckedItemsFromCart } from "@/lib/features/cart/cartSlice";
 import { clearCheckout } from "@/lib/features/checkout/checkoutSlice";
 import { addInvoice } from "@/lib/features/invoice/invoiceSlice";
+import { OrderSuccessDialog } from "./OrderSuccessDialog";
 
 import {
   ArrowLeft,
@@ -78,6 +79,7 @@ export default function CheckoutPage() {
   const [orderSuccess, setOrderSuccess] = useState<boolean>(false);
   const [addInvoiceStatus, setAddInvoiceStatus] = useState<string>("idle");
   const [lastInvoiceNumber, setLastInvoiceNumber] = useState<string>("");
+  const [submittedGrandTotal, setSubmittedGrandTotal] = useState<number>(0);
 
   const lockedCheckoutIdsRef = useRef<string[]>([]);
 
@@ -249,6 +251,7 @@ export default function CheckoutPage() {
       0,
       finalSubtotal - finalDiscount + finalPajak + finalShippingCost
     );
+    setSubmittedGrandTotal(finalGrandTotal);
 
     const orderPayload = {
       idCheckout: activeCheckoutId,
@@ -288,7 +291,7 @@ export default function CheckoutPage() {
       setOrderSuccess(true);
     }, 800);
 
-    
+    // router.push("/invoice");
   };
   // Handler klik tombol Proses Checkout (jika tombol berada di luar <form>)
   const handleProcessCheckout = (
@@ -297,6 +300,29 @@ export default function CheckoutPage() {
     event.preventDefault();
     handleSubmitOrder();
   };
+  function handleDownloadInvoicePDF(lastInvoiceNumber: string): void {
+    if (!lastInvoiceNumber || typeof window === "undefined") return;
+
+    const invoiceWindow = window.open(
+      `/invoice/${encodeURIComponent(lastInvoiceNumber)}`,
+      "_blank"
+    );
+
+    if (!invoiceWindow) {
+      window.alert("Izinkan pop-up untuk membuka dan mencetak invoice.");
+      return;
+    }
+
+    invoiceWindow.addEventListener(
+      "load",
+      () => {
+        invoiceWindow.focus();
+        invoiceWindow.print();
+      },
+      { once: true }
+    );
+  }
+
   return (
     <div className="mt-18 min-h-screen bg-zinc-50 py-10 font-sans text-black">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
@@ -325,6 +351,7 @@ export default function CheckoutPage() {
             <ShoppingBag className="mx-auto mb-3 size-10 text-zinc-400" />
             <h2 className="text-lg font-bold text-black">
               Keranjang Belanja Kosong
+              // Add a message here to inform the user that they need to select products before proceeding to checkout.
             </h2>
             <p className="mt-1 text-sm text-zinc-500">
               Silakan pilih produk terlebih dahulu sebelum melakukan checkout.
@@ -731,7 +758,19 @@ export default function CheckoutPage() {
         </div>
 
       </div>
-
+      <OrderSuccessDialog
+          open={orderSuccess}
+          customerName={primaryAddress.fullName}
+          shippingAddress={
+            useSecondaryAddress
+              ? secondaryAddress.streetAddress
+              : primaryAddress.streetAddress
+          }
+          invoiceNumber={lastInvoiceNumber}
+          grandTotal={submittedGrandTotal}
+          invoiceUrl={`/invoice/${lastInvoiceNumber}`}
+          onDownloadInvoice={() => handleDownloadInvoicePDF(lastInvoiceNumber)}
+        />
     </div>
     
   );
