@@ -1,6 +1,5 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 
-// 1. Definisikan Interface Berdasarkan Properti yang Anda Berikan
 export interface CheckedItem {
   idItem?: string | number;
   idCheckout: string;
@@ -12,7 +11,7 @@ export interface CheckedItem {
   hargaDiskon?: number;
   totalDiscount?: number;
   nilaiDiskon?: number;
-  quantity?: number;  
+  quantity?: number;
   totalHargaItem?: number; // hargaItem * Quantity
   totalHargaList?: number; // (hargaItem - hargaDiskon) * Quantity
   totalHargaBayar?: number; // totalPayable
@@ -20,8 +19,7 @@ export interface CheckedItem {
   id: string;
   status: string;
 }
- 
-// 2. Definisikan Interface untuk Initial State Redux
+
 interface CheckoutState {
   items: CheckedItem[];
   totalItems: number;
@@ -32,12 +30,12 @@ interface CheckoutState {
     grandTotalBayar: number;
   };
   totalDiscount: number;
-  totalDelivery:number;
+  totalDelivery: number;
   totalPayable: number;
   biayaPajak: number;
-  biayaLayanan: number; // admin fee
+  biayaLayanan: number;
   biayaPengiriman: number;
-  idCheckout: string; 
+  idCheckout: string;
 }
 
 const initialState: CheckoutState = {
@@ -58,13 +56,6 @@ const initialState: CheckoutState = {
   idCheckout: '',
 };
 
-interface CheckoutTotals {
-  totalItems: number;
-  totalPrice: number;
-  totalDiscount: number;  
-}
-
-// Fungsi pembantu (helper) untuk menghitung ulang kalkulasi matematika total harga
 const recalculateTotals = (item: CheckedItem) => {
   const qty = item.quantity ?? 1;
   const harga = item.hargaItem ?? 0;
@@ -72,11 +63,10 @@ const recalculateTotals = (item: CheckedItem) => {
 
   item.totalHargaItem = harga * qty;
   item.totalHargaList = (harga - diskon) * qty;
-  item.totalHargaBayar = item.totalHargaList; // Atur sesuai skema hitungan Anda
+  item.totalHargaBayar = item.totalHargaList;
 };
 
-// 2. ✨ Perbaikan Fungsi updateSummary agar Sinkron dengan Root State Baru Anda
-const updateSummary = (state: CheckoutState) => {
+const updateSummary = (state: CheckoutState, preserveCustomFees = false) => {
   if (!state.summary) {
     state.summary = {
       grandTotalItem: 0,
@@ -85,147 +75,111 @@ const updateSummary = (state: CheckoutState) => {
     };
   }
 
-  // A. Hitung akumulasi dari list array items
+  // A. Akumulasi item & qty
+  state.totalItems = state.items.reduce((sum, item) => sum + (item.quantity ?? 1), 0);
   state.summary.grandTotalItem = state.items.reduce((sum, item) => sum + (item.totalHargaItem ?? 0), 0);
   state.summary.grandTotalList = state.items.reduce((sum, item) => sum + (item.totalHargaList ?? 0), 0);
   state.summary.grandTotalBayar = state.items.reduce((sum, item) => sum + (item.totalHargaBayar ?? 0), 0);
+  state.totalPrice = state.summary.grandTotalList;
 
-  // B. Sinkronisasi ID Checkout utama dari item pertama yang dimasukkan
+  // B. Sinkronisasi ID Checkout & Diskon
   if (state.items.length > 0) {
     state.idCheckout = state.items[0].idCheckout;
-    // Ambil akumulasi diskon produk
-    state.totalDiscount = state.items.reduce((sum, item) => sum + ((item.hargaDiskon ?? 0) * (item.quantity ?? 1)), 0);
+    state.totalDiscount = state.items.reduce(
+      (sum, item) => sum + (item.hargaDiskon ?? 0) * (item.quantity ?? 1),
+      0
+    );
+
+    // C. Gunakan biaya dari payload jika ada, atau hitung default
+    if (!preserveCustomFees) {
+      state.biayaLayanan = state.biayaLayanan || 2000;
+      state.biayaPajak = Math.round(state.summary.grandTotalBayar * 0.11);
+    }
   } else {
     state.idCheckout = '';
     state.totalDiscount = 0;
-  }
-
-  // C. (Opsional) Tentukan nilai default biaya tambahan jika belum diset dari UI
-  if (state.items.length > 0) {
-    state.biayaLayanan = 2000; // Contoh: Admin fee flat Rp 2.000
-    state.biayaPajak = Math.round(state.summary.grandTotalBayar * 0.11); // Contoh: PPN 11%
-    // state.biayaPengiriman diatur dinamis nanti lewat action kurir
-  } else {
     state.biayaLayanan = 0;
     state.biayaPajak = 0;
     state.biayaPengiriman = 0;
   }
 
-  // D. Hitung TOTAL AKHIR yang harus dibayar (grandTotalBayar + biaya-biaya)
-  state.totalPayable = 
-    state.summary.grandTotalBayar + 
-    state.biayaPajak + 
-    state.biayaLayanan + 
-    state.biayaPengiriman;
-    
+  // D. Hitung Total Akhir
   state.totalDelivery = state.biayaPengiriman;
-};
-
-// ===
-
-const calculateTotals = (items: CheckedItem[]): CheckoutTotals => {
-  const totalItems = items.reduce((sum, item) => sum + (item.quantity ?? 0), 0);
-  const totalPrice = parseFloat(
-     items
-      .reduce((sum, item) => sum + (item.hargaItem ?? 0) * (item.quantity ?? 0), 0)
-       .toFixed(2)
-   );
-  const totalDiscount = items.reduce(
-    (sum, item) => sum + (item.totalDiscount ?? 0) * (item.quantity ?? 0),
-    0
-  );
-  return { totalItems, totalPrice, totalDiscount };
+  state.totalPayable =
+    state.summary.grandTotalBayar +
+    state.biayaPajak +
+    state.biayaLayanan +
+    state.biayaPengiriman;
 };
 
 const checkoutSlice = createSlice({
-  name: 'checkedItems',
+  name: 'checkout', // Pastikan sesuai dengan key di configureStore({ reducer: { checkout: ... } })
   initialState,
   reducers: {
-    // Menambahkan item baru ke dalam daftar checkout
-   addItemToCheckout: (state, action: PayloadAction<{
+    addItemToCheckout: (
+      state,
+      action: PayloadAction<{
         items: CheckedItem[];
         biayaPengiriman: number;
         biayaPajak: number;
         biayaLayanan: number;
         idCheckout: string;
-      }>) => {
-        const { items, biayaPengiriman, biayaPajak, biayaLayanan, idCheckout } = action.payload;
-        
-        state.idCheckout = idCheckout;
-        state.biayaPengiriman = biayaPengiriman;
-        state.biayaPajak = biayaPajak;
-        state.biayaLayanan = biayaLayanan;
-        
-        // Masukkan items dan hitung otomatis total matematikanya
-        state.items = items.map((item) => {
-        // Pastikan idList asli dari cart tetap dipertahankan (fallback ke id jika nama field berbeda)
-        const preservedIdList = item.idList ?? (item as any).id;
+      }>
+    ) => {
+      const { items, biayaPengiriman, biayaPajak, biayaLayanan, idCheckout } = action.payload;
 
+      state.idCheckout = idCheckout;
+      state.biayaPengiriman = biayaPengiriman;
+      state.biayaPajak = biayaPajak;
+      state.biayaLayanan = biayaLayanan;
+
+      state.items = items.map((item) => {
+        const preservedIdList = item.idList ?? String(item.id);
         const newItem: CheckedItem = {
           ...item,
           idList: preservedIdList,
           idCheckout,
         };
-
         recalculateTotals(newItem);
         return newItem;
       });
 
-        // Hitung akumulasi grand total akhir
-        updateSummary(state);
+      // true = pertahankan biayaPajak & biayaLayanan yang dikirim dari payload
+      updateSummary(state, true);
     },
 
-    // Aksi tambahan untuk mengubah biaya pengiriman saat user memilih kurir
     updateShippingCost: (state, action: PayloadAction<number>) => {
       state.biayaPengiriman = action.payload;
-      updateSummary(state); // Hitung ulang totalPayable otomatis
+      updateSummary(state, true);
     },
-    // Memperbarui kuantitas (Quantity) item secara dinamis
+
     updateItemQuantity: (state, action: PayloadAction<{ idList: string; quantity: number }>) => {
       const { idList, quantity } = action.payload;
-      const targetItem = state.items.find(item => item.idList === idList);
-      
+      const targetItem = state.items.find((item) => item.idList === idList);
+
       if (targetItem && quantity > 0) {
         targetItem.quantity = quantity;
-        recalculateTotals(targetItem); // Hitung ulang harga item ini
-        updateSummary(state);          // Hitung ulang ringkasan belanja keseluruhan
+        recalculateTotals(targetItem);
+        updateSummary(state, false);
       }
     },
 
-    // Menghapus satu item dari daftar checkout berdasarkan idList
     removeItemFromCheckout: (state, action: PayloadAction<string>) => {
-      state.items = state.items.filter(item => item.idList !== action.payload);
-      updateSummary(state);
+      state.items = state.items.filter((item) => item.idList !== action.payload);
+      updateSummary(state, false);
     },
 
-    // Mengosongkan seluruh isi checkout (Dipanggil setelah buat invoice sukses)
-    clearCheckout: (state) => {
-      state.items = [];
-      state.totalItems = 0;
-      state.totalPrice = 0;
-      state.summary = {
-        grandTotalItem: 0,
-        grandTotalList: 0,
-        grandTotalBayar: 0,
-      };
-    }
+    // Reset seluruh state checkout kembali ke awal
+    clearCheckout: () => initialState,
   },
 });
 
-// Helper fungsi internal di dalam file slice untuk membuat ID secara konsisten
-const generateSliceCheckoutId = (items: CheckedItem[]): string => {
-  if (!items || items.length === 0) return '';
-  const sortedIds = items.map((item) => item.idList).sort();
-  const timestamp = Date.now().toString().slice(-4);
-  return `CHK-${timestamp}-${sortedIds.join('-')}`;
-};
-
-// 4. Ekspor Actions dan Reducer
-export const { 
-  addItemToCheckout, 
-  updateItemQuantity, 
-  removeItemFromCheckout, 
-  clearCheckout 
+export const {
+  addItemToCheckout,
+  updateShippingCost,
+  updateItemQuantity,
+  removeItemFromCheckout,
+  clearCheckout,
 } = checkoutSlice.actions;
 
 export default checkoutSlice.reducer;

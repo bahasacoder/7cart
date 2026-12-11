@@ -111,6 +111,9 @@ export default function CartResumeItems({ itemsChecked: initialItemsChecked }: C
 
   // const totalPricesChecked = cartItems.reduce((total, item) => total + ((item.hargaItem || 0) * (item.quantity || 0)), 0);
   // Menghitung total harga dari semua item yang ada di dalam array initialItemsChecked
+  const totalItemsChecked = initialItemsChecked.reduce((total, item) => {
+    return total + (item.quantity || 0);
+  }, 0);
   const totalHargaCheckList = initialItemsChecked.reduce((total, item) => {
     return total + ((item.hargaItem || 0) * (item.quantity || 0));
   }, 0);
@@ -200,7 +203,7 @@ export default function CartResumeItems({ itemsChecked: initialItemsChecked }: C
                                         ></div>
                                         <div className="flex items-center justify-between">
                                             <span className="text-muted-foreground">Total Items : </span>
-                                            <span className="font-medium">{totalCheckedCount}</span>
+                                            <span className="font-medium">{totalItemsChecked}</span>
                                         </div>
                                         <div className="flex items-center justify-between">
                                             <span className="text-muted-foreground">Total Amount : </span>

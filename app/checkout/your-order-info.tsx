@@ -29,16 +29,17 @@ interface FormProps {
 interface YourOrderInfoProps {
   onSelectionChange?: (selectedIds: Array<string | number>) => void;
   paymentMethod?: string;
+  shippingCost?: number;
+  onShippingChange?: (cost: number) => void;
 }
 
-export default function YourOrderInfo({ onSelectionChange, paymentMethod  }: YourOrderInfoProps) {
+export default function YourOrderInfo({ onSelectionChange, paymentMethod, onShippingChange: onShippingChangeCallback }: YourOrderInfoProps) {
 
     const dispatch = useDispatch();
     const router = useRouter();
 
     const [couponCode, setCouponCode] = useState('');
     const [ biayaPajak, setBiayaPajak ] = useState(0);
-
     
     // 1. Ambil data biayaPengiriman dari checkoutSlice
     const biayaPengirimanFromStore = useAppSelector((state) => state.checkout.biayaPengiriman) ?? 0;
@@ -151,11 +152,18 @@ useEffect(() => {
 }, [savedShippingPriceFromRedux]);
 
 // 3. Handle manual select change
+const onShippingChange = (value: number) => {
+  if (!Number.isFinite(value) || value < 0) return;
+
+  setSelectedShippingPrice(String(value));
+  setBiayaPengiriman(value);
+  localStorage.setItem("user_shipping_price", String(value));
+  onShippingChangeCallback?.(value);
+};
+
 const handleChangeShippingPrice = (e: React.ChangeEvent<HTMLSelectElement>) => {
-  const value = e.target.value;
-  setSelectedShippingPrice(value);
-  localStorage.setItem("user_shipping_price", value);
-  // Optional: dispatch(setBiayaPengiriman(Number(value)));
+  const value = Number(e.target.value);
+  onShippingChange(value);
 };
 
 // Numeric shipping cost for display & total calculation
@@ -165,11 +173,13 @@ const numericShippingPrice = Number(selectedShippingPrice || 0);
     //const totalPayable = totalHargaCart - totalHargaDiskon + biayaPengiriman + biayaLayanan
     
     // 3. Hitung total yang harus dibayar dengan proteksi nilai default
+    const calculatedTax = biayaPajak > 0 ? biayaPajak : totalHargaCart * 0.11;
     const totalPayable = 
         (totalHargaCart ?? 0) - 
         (totalHargaDiskon ?? 0) + 
         numericShippingPrice + 
-        biayaLayanan;
+        biayaLayanan+ 
+        calculatedTax;
 
     
     
@@ -407,3 +417,4 @@ const numericShippingPrice = Number(selectedShippingPrice || 0);
         
     )
 }
+

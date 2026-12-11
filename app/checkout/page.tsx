@@ -300,28 +300,22 @@ export default function CheckoutPage() {
     event.preventDefault();
     handleSubmitOrder();
   };
+  
   function handleDownloadInvoicePDF(lastInvoiceNumber: string): void {
-    if (!lastInvoiceNumber || typeof window === "undefined") return;
+  if (!lastInvoiceNumber || typeof window === "undefined") return;
 
-    const invoiceWindow = window.open(
-      `/invoice/${encodeURIComponent(lastInvoiceNumber)}`,
-      "_blank"
-    );
+  // Use window.location.origin to ensure a valid full URL
+  // Add trailing slash if your next.config uses trailingSlash: true
+  const url = `${window.location.origin}/invoice/detail?invoiceNumber=${encodeURIComponent(
+    lastInvoiceNumber
+  )}&autoPrint=true`;
 
-    if (!invoiceWindow) {
-      window.alert("Izinkan pop-up untuk membuka dan mencetak invoice.");
-      return;
-    }
+  const invoiceWindow = window.open(url, "_blank");
 
-    invoiceWindow.addEventListener(
-      "load",
-      () => {
-        invoiceWindow.focus();
-        invoiceWindow.print();
-      },
-      { once: true }
-    );
+  if (!invoiceWindow) {
+    window.alert("Izinkan pop-up untuk membuka dan mencetak invoice.");
   }
+}
 
   return (
     <div className="mt-18 min-h-screen bg-zinc-50 py-10 font-sans text-black">
@@ -350,18 +344,26 @@ export default function CheckoutPage() {
           <div className="rounded-2xl border border-zinc-200 bg-white p-12 text-center">
             <ShoppingBag className="mx-auto mb-3 size-10 text-zinc-400" />
             <h2 className="text-lg font-bold text-black">
-              Keranjang Belanja Kosong
-              // Add a message here to inform the user that they need to select products before proceeding to checkout.
+              Keranjang Belanja Kosong<br />
+              <i className="font-medium">Yuk, centang produk yang ingin dibeli sebelum checkout.</i>
             </h2>
             <p className="mt-1 text-sm text-zinc-500">
               Silakan pilih produk terlebih dahulu sebelum melakukan checkout.
             </p>
-            <Link
-              href="/products"
-              className="mt-5 inline-flex items-center justify-center rounded-xl bg-black px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-zinc-800"
-            >
-              Lihat Produk
-            </Link>
+            <div>
+              <Link
+                href="/cart"
+                className="mt-5 inline-flex items-center justify-center rounded-xl bg-black px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-zinc-800"
+              >
+                Lihat Keranjang
+              </Link>
+              <Link
+                href="/products"
+                className="mt-5 inline-flex items-center justify-center rounded-xl bg-black px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-zinc-800"
+              >
+                Lihat Produk
+              </Link>
+            </div>
           </div>
         ) : (
           <div className="w-full max-w-6xl mx-auto px-4 py-8 md:p-12">
@@ -768,7 +770,7 @@ export default function CheckoutPage() {
           }
           invoiceNumber={lastInvoiceNumber}
           grandTotal={submittedGrandTotal}
-          invoiceUrl={`/invoice/${lastInvoiceNumber}`}
+          invoiceUrl={`/invoice/detail?invoiceNumber=${lastInvoiceNumber}`}
           onDownloadInvoice={() => handleDownloadInvoicePDF(lastInvoiceNumber)}
         />
     </div>

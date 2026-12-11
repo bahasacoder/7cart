@@ -17,7 +17,14 @@ import {
   ArrowLeft,
   Printer,
 } from "lucide-react";
-
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 
 export default function InvoicesPage() {
    const dispatch = useAppDispatch();
@@ -82,16 +89,16 @@ export default function InvoicesPage() {
       );
     }
 
-  if (selectedInvoice) {
-    return (
-      <main className="min-h-screen bg-slate-100 pt-16">
-        <ElegantResponsiveInvoice
-          invoice={selectedInvoice}
-          onBack={() => setSelectedInvoice(null)}
-        />
-      </main>
-    );
-  }
+  // if (selectedInvoice) {
+  //   return (
+  //     <main className="min-h-screen bg-slate-100 pt-16">
+  //       <ElegantResponsiveInvoice
+  //         invoice={selectedInvoice}
+  //         onBack={() => setSelectedInvoice(null)}
+  //       />
+  //     </main>
+  //   );
+  // }
   return (
     <main className="min-h-screen bg-zinc-50 px-4 pt-24 pb-16">
       <div className="mx-auto max-w-5xl">
@@ -147,7 +154,6 @@ export default function InvoicesPage() {
         </div>
 
         {/* Daftar Kartu Invoice */}
-        {/* Daftar Kartu Invoice */}
         <div className="mt-6 space-y-4">
           {filteredInvoices.map((invoice: any, index: number) => {
             const totalAmount = Number(
@@ -164,9 +170,14 @@ export default function InvoicesPage() {
                 {/* Info Kiri */}
                 <div className="space-y-1.5">
                   <div className="flex flex-wrap items-center gap-2.5">
-                    <span className="font-mono text-sm font-bold text-black">
-                      {invoice.invoiceNumber || `INV-00${index + 1}`}
-                    </span>
+                    <Link 
+                      href={`/invoice/detail?invoiceNumber=${encodeURIComponent(invoice.invoiceNumber)}`}
+                      className="inline-flex items-center gap-1.5 rounded-xl bg-zinc-100 px-3 py-1 text-xs font-medium text-zinc-700 transition-colors hover:bg-zinc-200"
+                    >
+                      <span className="font-mono text-sm font-bold text-black">
+                        {invoice.invoiceNumber || `INV-00${index + 1}`}
+                      </span>
+                    </Link>
                     <span
                       className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
                         isPaid
@@ -212,13 +223,16 @@ export default function InvoicesPage() {
                   </div>
 
                   <div className="flex items-center gap-2">
+                    {/* Tombol Buka Invoice */}
                     <button
                       type="button"
                       onClick={() => setSelectedInvoice(invoice)}
-                      className="inline-flex items-center gap-1.5 rounded-xl bg-black px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-zinc-800"
+                      title="Lihat Invoice"
+                      aria-label={`Lihat invoice ${invoice.invoiceNumber}`}
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3 py-2 text-xs font-medium text-zinc-700 transition-colors hover:border-zinc-300 hover:bg-zinc-50 hover:text-black"
                     >
-                      <Eye className="size-3.5" />
-                      Lihat Invoice
+                      <Eye className="size-4" />
+                      <span>Detail</span>
                     </button>
 
                     {/* Tombol Hapus Invoice */}
@@ -237,6 +251,22 @@ export default function InvoicesPage() {
             );
           })}
         </div>  
+        {/* Single Full-Width Dialog outside the loop */}
+        <Dialog
+          open={!!selectedInvoice}
+          onOpenChange={(isOpen) => !isOpen && setSelectedInvoice(null)}
+        >
+          <DialogContent className="h-[95vh] w-[96vw] sm:max-w-none overflow-y-auto bg-slate-100 p-0">
+            <DialogTitle className="sr-only">Invoice Details</DialogTitle>
+
+            {selectedInvoice && (
+              <ElegantResponsiveInvoice
+                invoice={selectedInvoice}
+                onBack={() => setSelectedInvoice(null)}
+              />
+            )}
+          </DialogContent>
+        </Dialog>
       </div>
     </main>
   );
