@@ -1,11 +1,21 @@
 "use client";
 
-import React, { useState, useMemo, Suspense } from "react";
+import React, { useState, useEffect, useMemo, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import databaseData from "@/data/database.json";
 import { PRODUCTS_DATA, Product } from "./products";
 // const PRODUCTS_DATA: Product[] = (databaseData.products ?? []) as Product[];
+
+// Helper: Fisher-Yates shuffle (does not mutate original array)
+function shuffleArray<T>(array: T[]): T[] {
+  const copy = [...array];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
 
 const formatRupiah = (angka: number) =>
   new Intl.NumberFormat("id-ID", {
@@ -49,6 +59,14 @@ function SearchProductContent() {
       return matchCategory && (matchName || matchDesc || matchTeaser || matchVariant);
     });
   }, [query, selectedCategory]);
+
+  // 1. Initialize with unshuffled list so SSR matches first client render
+  const [randomProducts, setRandomProducts] = useState(filteredProducts);
+
+  // 2. Shuffle on the client whenever filteredProducts updates
+  useEffect(() => {
+    setRandomProducts(shuffleArray(filteredProducts));
+  }, [filteredProducts]);
 
   // Sinkronkan input dengan query parameter URL (?q=...)
   const handleSearchChange = (value: string) => {
@@ -122,7 +140,7 @@ function SearchProductContent() {
         </div>
 
         {/* Hasil Pencarian */}
-        {filteredProducts.length === 0 ? (
+        {randomProducts.length === 0 ? (
           <div className="bg-white rounded-2xl border border-slate-200 p-12 text-center space-y-3">
             <p className="text-lg font-semibold text-slate-800">
               Produk &ldquo;{query}&rdquo; tidak ditemukan
@@ -143,7 +161,7 @@ function SearchProductContent() {
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {filteredProducts.map((product) => {
+            {randomProducts.map((product) => {
               const startingPrice = getStartingPrice(product);
               const totalStock = product.productItems.reduce(
                 (acc, item) => acc + item.stokItem,

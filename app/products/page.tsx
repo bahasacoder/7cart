@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { useDispatch } from "react-redux";
 import { addItemToCart } from "@/lib/features/cart/cartSlice";
 import { generateCartId, formatRupiah } from "@/actions/generalFunctions";
@@ -54,6 +54,16 @@ const resolveProductImage = (product: ProductData): string => {
   if (mainImg.startsWith("http") || mainImg.startsWith("/")) return mainImg;
   return `/images/${mainImg}`;
 };
+
+// Helper: Fisher-Yates shuffle (does not mutate original array)
+function shuffleArray<T>(array: T[]): T[] {
+  const copy = [...array];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
 
 export default function ProductGridShop({
   products = (databaseData as { products: ProductData[] }).products,
@@ -109,6 +119,19 @@ export default function ProductGridShop({
     }, 1500);
   };
 
+  // 1. Create state initialized with `products` (prevents Next.js hydration errors)
+  const [shuffledProducts, setShuffledProducts] = useState<ProductData[]>(products);
+
+  // 2. Shuffle on the client whenever `products` updates
+  useEffect(() => {
+    const copy = [...products];
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    setShuffledProducts(copy);
+  }, [products]);
+
   return (
     <div className="w-full min-h-screen bg-background">
       <div className="w-full max-w-7xl mx-auto px-4 py-8 md:p-12 space-y-12">
@@ -124,7 +147,7 @@ export default function ProductGridShop({
         </header>
       <section className="mx-auto mt-24 w-full max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
         <div className="grid w-full grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3 xl:grid-cols-4">
-          {products.map((product) => {
+          {shuffledProducts.map((product) => {
             const selectedIdItem = selectedVariants[product.idProduct];
             const activeItem =
               product.productItems.find((item) => item.idItem === selectedIdItem) ||
