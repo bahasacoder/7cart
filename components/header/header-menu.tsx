@@ -40,6 +40,7 @@ import PbcLogo from '@/public/pbc-logo.svg'
 import { formatIDR } from '@/actions/generalFunctions';
 import { removeItemFromCart, onUpdateQuantity, increaseQuantity, decreaseQuantity, clearCart } from '@/lib/features/cart/cartSlice';
 import { useAppSelector, useAppDispatch } from "@/lib/hooks";
+import SearchDialogButton from "@/components/SearchDialogButton";
 
 type HeaderProps = {
   navigationData: NavigationSection[]
@@ -163,6 +164,12 @@ const HeaderMenu = ({ navigationData, className }: HeaderProps) => {
 
     {/* Kanan: Action Controls */}
     <div className='flex shrink-0 items-center gap-1.5 sm:gap-2.5'>
+      <div className="flex items-center gap-3">
+          {/* Ikon Search Dialog */}
+          <SearchDialogButton />
+
+          {/* Ikon Keranjang / Menu lainnya */}
+        </div>
           <TooltipProvider>
             {/* Cart Button (Link) */}
            <Tooltip>

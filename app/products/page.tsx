@@ -5,6 +5,7 @@ import { useDispatch } from "react-redux";
 import { addItemToCart } from "@/lib/features/cart/cartSlice";
 import { generateCartId, formatRupiah } from "@/actions/generalFunctions";
 import { Tag, ChevronRight, BadgeCheck, ShoppingCart, Check } from "lucide-react";
+import ProductSearchBox from "@/components/ProductSearchBox";
 
 import databaseData from "@/data/database.json";
 
@@ -244,7 +245,7 @@ export default function ProductGridShop({
                       </div>
 
                       <a
-                        href={`/shop/${product.productSlug}`}
+                        href={`/products/${product.productSlug}`}
                         className="inline-flex items-center text-xs font-medium text-indigo-600 hover:text-indigo-700"
                       >
                         Detail
