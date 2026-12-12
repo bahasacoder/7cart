@@ -213,7 +213,7 @@ const HeaderMenu = ({ navigationData, className }: HeaderProps) => {
             <Tooltip>
               <TooltipTrigger>
                 <Link
-                  href="/invoice"
+                  href="/invoices"
                   className="border-input bg-background hover:bg-accent hover:text-accent-foreground relative inline-flex size-9 items-center justify-center rounded-full border shadow-xs transition-colors"
                 >
                   <PrinterIcon className="size-4" />

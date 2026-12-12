@@ -306,7 +306,7 @@ export default function CheckoutPage() {
 
   // Use window.location.origin to ensure a valid full URL
   // Add trailing slash if your next.config uses trailingSlash: true
-  const url = `${window.location.origin}/invoice/detail?invoiceNumber=${encodeURIComponent(
+  const url = `${window.location.origin}/invoices/detail?invoiceNumber=${encodeURIComponent(
     lastInvoiceNumber
   )}&autoPrint=true`;
 
@@ -770,7 +770,7 @@ export default function CheckoutPage() {
           }
           invoiceNumber={lastInvoiceNumber}
           grandTotal={submittedGrandTotal}
-          invoiceUrl={`/invoice/detail?invoiceNumber=${lastInvoiceNumber}`}
+          invoiceUrl={`/invoices/detail?invoiceNumber=${lastInvoiceNumber}`}
           onDownloadInvoice={() => handleDownloadInvoicePDF(lastInvoiceNumber)}
         />
     </div>

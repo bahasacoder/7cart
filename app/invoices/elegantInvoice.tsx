@@ -13,16 +13,19 @@ import { formatTanggalWITA } from "@/actions/generalFunctions"
 interface InvoiceProps {
   invoice?: any;
   invoiceNumberParam?: string;
+  autoPrint?: boolean; // <-- Tambahkan prop ini
   onBack?: () => void;
 }
 
 export default function ElegantResponsiveInvoice({
   invoice: invoiceProp,
   invoiceNumberParam,
+  autoPrint = false,
   onBack,
 }: InvoiceProps) {
   const [isMounted, setIsMounted] = useState(false);
   const [isSharing, setIsSharing] = useState(false);
+  const hasAutoTriggered = useRef(false); // Cegah pemanggilan ganda
 
   useEffect(() => {
     setIsMounted(true);
@@ -184,7 +187,25 @@ export default function ElegantResponsiveInvoice({
     const rounded = Math.round(Number(number) || 0);
     return "Rp " + rounded.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
   };
+
   
+  useEffect(() => {
+    if (!isMounted || !autoPrint || hasAutoTriggered.current) return;
+
+    // Pastikan data invoice sudah ter-load sebelum mencetak/unduh PDF
+    if (activeInvoice || hasCheckoutFallback) {
+      hasAutoTriggered.current = true;
+
+      // Beri jeda singkat 500ms agar logo & QR code selesai dirender sempurna
+      const timer = setTimeout(() => {
+        handlePrint(); // Membuka dialog Print / Save as PDF otomatis
+        // Atau ganti dengan handleDownloadDirectPdf() jika ingin langsung download file .pdf tanpa dialog print
+      }, 500);
+
+      return () => clearTimeout(timer);
+    }
+  }, [isMounted, autoPrint, activeInvoice, hasCheckoutFallback]);
+
   const handlePrint = useReactToPrint({
     contentRef: invoiceRef,
     documentTitle: `Invoice-${

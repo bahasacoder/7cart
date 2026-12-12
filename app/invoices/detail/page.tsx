@@ -15,6 +15,9 @@ function InvoiceDetailContent() {
     setMounted(true);
   }, []);
 
+  const invoiceNumber = searchParams.get("invoiceNumber") || "";
+  const autoPrint = searchParams.get("autoPrint") === "true";
+
   const invoiceNumberParam = useMemo(() => {
     const raw = searchParams.get("invoiceNumber") ?? "";
     try {
@@ -32,7 +35,7 @@ function InvoiceDetailContent() {
     if (window.history.length > 1) {
       router.back();
     } else {
-      router.push("/invoice");
+      router.push("/invoices");
     }
   };
 
@@ -66,8 +69,13 @@ function InvoiceDetailContent() {
     );
   }
 
-  return <ElegantResponsiveInvoice invoice={invoice} onBack={handleBack} />;
-}
+  return( 
+    <ElegantResponsiveInvoice 
+      invoice={invoice} 
+      onBack={handleBack} 
+      autoPrint={autoPrint}
+    />
+)}
 
 export default function InvoiceDetailPage() {
   return (

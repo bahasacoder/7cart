@@ -89,16 +89,6 @@ export default function InvoicesPage() {
       );
     }
 
-  // if (selectedInvoice) {
-  //   return (
-  //     <main className="min-h-screen bg-slate-100 pt-16">
-  //       <ElegantResponsiveInvoice
-  //         invoice={selectedInvoice}
-  //         onBack={() => setSelectedInvoice(null)}
-  //       />
-  //     </main>
-  //   );
-  // }
   return (
     <main className="min-h-screen bg-zinc-50 px-4 pt-24 pb-16">
       <div className="mx-auto max-w-5xl">

@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import Link from "next/link";
+import { FileText, ShoppingBag, Home } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { Check, X, Eye, Download } from "lucide-react";
 
@@ -53,7 +54,7 @@ export function OrderSuccessDialog({
   };
 
   const resolvedInvoiceUrl =
-    invoiceUrl || (invoiceNumber ? `/invoice/detail?invoiceNumber=${invoiceNumber}` : "#");
+    invoiceUrl || (invoiceNumber ? `/invoices/detail?invoiceNumber=${invoiceNumber}` : "#");
 
   return (
     <div
@@ -152,18 +153,32 @@ export function OrderSuccessDialog({
 
         {/* Tombol Navigasi Utama & Tombol Close */}
         <div className="mt-6 flex flex-col gap-2.5">
-          <Link
-            href="/products"
-            className="inline-flex w-full items-center justify-center rounded-xl bg-black px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-zinc-800"
-          >
-            Lanjut Belanja
-          </Link>
-          <Link
-            href="/"
-            className="inline-flex w-full items-center justify-center rounded-xl border border-zinc-300 bg-white px-5 py-3 text-sm font-semibold text-black transition-colors hover:border-black"
-          >
-            Kembali ke Beranda
-          </Link>
+          <div className="flex w-full flex-col gap-2.5 sm:flex-row sm:items-center">
+            <Link
+              href="/invoices"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-zinc-900 px-5 py-3 text-sm font-semibold text-white shadow-sm transition-all hover:bg-zinc-800 active:scale-[0.98]"
+            >
+              <FileText className="h-4 w-4 shrink-0" />
+              <span>Invoices</span>
+            </Link>
+
+            <Link
+              href="/products"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-zinc-300 bg-white px-5 py-3 text-sm font-semibold text-zinc-900 transition-all hover:border-zinc-900 hover:bg-zinc-50 active:scale-[0.98]"
+            >
+              <ShoppingBag className="h-4 w-4 shrink-0" />
+              <span>Belanja</span>
+            </Link>
+
+            <Link
+              href="/"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-transparent bg-zinc-100 px-5 py-3 text-sm font-semibold text-zinc-700 transition-all hover:bg-zinc-200 hover:text-zinc-900 active:scale-[0.98]"
+            >
+              <Home className="h-4 w-4 shrink-0" />
+              <span>Beranda</span>
+            </Link>
+          </div>
+
           <button
             type="button"
             onClick={handleClose}

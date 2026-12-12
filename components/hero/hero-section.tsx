@@ -1,10 +1,9 @@
 'use client'
-
+import Link from "next/link";
 import { useEffect, useState, useRef, useCallback } from 'react'
 import { ArrowRightIcon } from 'lucide-react'
 import Autoplay from 'embla-carousel-autoplay'
 import { Separator } from '@/components/ui/separator'
-import { Button } from '@/components/ui/button'
 import { type CarouselApi, Carousel, CarouselContent, CarouselItem } from '@/components/ui/carousel'
 import { cn } from '@/lib/utils'
 
@@ -96,21 +95,21 @@ const HeroSection = ({ menudata }: { menudata: MenuData[] }) => {
               dikembangkan secara alami.
             </p>
 
-            <div className='mt-1 flex w-full flex-col items-center gap-3 sm:w-auto sm:flex-row sm:gap-4'>
-              <Button
-                size='lg'
-                className='group relative w-full overflow-hidden rounded-full text-sm font-semibold sm:w-fit sm:text-base before:absolute before:inset-0 before:rounded-[inherit] before:bg-[linear-gradient(45deg,transparent_25%,rgba(255,255,255,0.5)_50%,transparent_75%,transparent_100%)] before:bg-[length:250%_250%,100%_100%] before:bg-[position:200%_0,0_0] before:bg-no-repeat before:transition-[background-position_0s_ease] before:duration-1000 hover:before:bg-[position:-100%_0,0_0] has-[>svg]:px-6 dark:before:bg-[linear-gradient(45deg,transparent_25%,rgba(0,0,0,0.2)_50%,transparent_75%,transparent_100%)]'
+            <div className="mt-2 flex w-full flex-col items-stretch justify-center gap-3 sm:w-fit sm:flex-row sm:items-center sm:gap-4">
+              <Link
+                href="/products"
+                className="group relative inline-flex h-11 w-full items-center justify-center gap-2 overflow-hidden rounded-full bg-primary px-6 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 sm:w-auto sm:min-w-[165px] sm:text-base before:absolute before:inset-0 before:rounded-[inherit] before:bg-[linear-gradient(45deg,transparent_25%,rgba(255,255,255,0.5)_50%,transparent_75%,transparent_100%)] before:bg-[length:250%_250%,100%_100%] before:bg-[position:200%_0,0_0] before:bg-no-repeat before:transition-[background-position_0s_ease] before:duration-1000 hover:before:bg-[position:-100%_0,0_0] dark:before:bg-[linear-gradient(45deg,transparent_25%,rgba(0,0,0,0.2)_50%,transparent_75%,transparent_100%)]"
               >
-                Order now
-                <ArrowRightIcon className='size-4 transition-transform duration-200 group-hover:translate-x-0.5' />
-              </Button>
+                <span>Order now</span>
+                <ArrowRightIcon className="size-4 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5" />
+              </Link>
 
-              <Button
-                size='lg'
-                className='bg-primary/10 hover:bg-primary/20 text-primary w-full rounded-full text-sm font-semibold sm:w-fit sm:text-base'
+              <Link
+                href="/how-to-order"
+                className="inline-flex h-11 w-full items-center justify-center rounded-full bg-primary/10 px-6 text-sm font-semibold text-primary transition-colors hover:bg-primary/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 sm:w-auto sm:min-w-[165px] sm:text-base"
               >
                 Book table
-              </Button>
+              </Link>
             </div>
           </div>
 

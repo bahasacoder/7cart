@@ -27,7 +27,7 @@ export default function InvoiceDetailClient() {
     if (window.history.length > 1) {
       router.back();
     } else {
-      router.push("/invoice");
+      router.push("/invoices");
     }
   };
 
