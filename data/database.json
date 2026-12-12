@@ -1,6 +1,39 @@
 {
   "products": [
     {
+      "idProduct": "PROD-ce39fc2f-c409-46e7-b548-803e3db09270",
+      "productName": "Burger Ayam Panggang",
+      "productSlug": "burger-ayam-panggang",
+      "productImages": ["https://iili.io/oT3ok0v.jpg"],
+      "categories": ["daging", "meat"],
+      "teaser": "Patty Burger Ayam Panggang Juicy - 100% Daging Ayam Pilihan, Gurih & Rendah Lemak (Frozen)",
+      "descriptions": "Nikmati sensasi makan burger ala kafe bintang lima langsung dari rumah dengan Patty Burger Ayam Panggang kami! Dibuat dari 100% daging ayam fillet pilihan.",
+      "specification": "Cukup dipanggang di teflon tanpa banyak minyak! Higienis & Tahan Lama: Dikemas secara vakum (vacuum-sealed) untuk menjaga kesegaran dan kualitas daging tetap prima di dalam freezer.",
+      "satuan": "Pcs",
+      "productItems": [
+        { "idItem": "ITEM-8c21722a", "namaItem": "isi 4", "imagesItem": ["https://iili.io/oTKqC8B.md.jpg"], "size": "4", "unit": "pcs", "netto": "4", "dimensi": "25cm x 25cm x 25cm", "hargaItem": 10000, "hargaDiskon": 0, "nilaiDiskon": 0, "stokItem": 4, "fitur": ["premium"] },
+        { "idItem": "ITEM-aa3a27f3", "namaItem": "isi 6", "imagesItem": ["https://iili.io/oTKqFGj.md.jpg"], "size": "6", "unit": "pcs", "netto": "6", "dimensi": "25cm x 25cm x 25cm", "hargaItem": 15000, "hargaDiskon": 0, "nilaiDiskon": 0, "stokItem": 2, "fitur": ["premium"] },
+        { "idItem": "ITEM-14f34066-", "namaItem": "isi 10", "imagesItem": ["https://iili.io/oTKqBaV.md.jpg"], "size": "10", "unit": "pcs", "netto": "10", "dimensi": "25cm x 25cm x 25cm", "hargaItem": 20000, "hargaDiskon": 0, "nilaiDiskon": 0, "stokItem": 1, "fitur": ["premium"] },
+        { "idItem": "ITEM-b6a8e27d", "namaItem": "isi 12", "imagesItem": ["https://iili.io/oTKqq3Q.md.jpg"], "size": "15000", "unit": "pcs", "netto": "12", "dimensi": "25cm x 25cm x 25cm", "hargaItem": 25000, "hargaDiskon": 2500, "nilaiDiskon": 10, "stokItem": 1, "fitur": ["premium"] }
+      ]
+    },
+    {
+      "idProduct": "PROD-384cc934-745d-4271-b9cd-ec3c8fa66c3b",
+      "productName": "Minyak Kelapa Asli",
+      "productSlug": "minyak-kelapa-asli",
+      "productImages": ["https://iili.io/oTdsHQf.md.jpg"],
+      "categories": ["sayuran", "minyak"],
+      "teaser": "Minyak Kelapa Asli 100% Murni - Alami, Jernih & Wangi Kelapa Segar (Tanpa Pengawet)",
+      "descriptions": "Masak lebih sehat dan nikmati cita rasa masakan tradisional yang lebih gurih dengan Minyak Kelapa Asli 100% Murni. Diolah langsung dari daging kelapa tua pilihan melalui proses penyaringan higienis, tanpa campuran bahan kimia, pemutih, maupun pengawet.",
+      "specification": "Berbahan kelapa asli 100%, Tahan Panas & Tidak Mudah Tengik: Lebih stabil untuk menggoreng (suhu tinggi) dan bisa digunakan berulang kali dengan warna yang tetap jernih.",
+      "satuan": "Liter",
+      "productItems": [
+        { "idItem": "ITEM-bb42a799", "namaItem": "0.5 Liter", "imagesItem": ["https://iili.io/oTdsTEQ.md.jpg"], "size": "500", "unit": "Botol", "netto": "500", "dimensi": "25cm x 25cm x 25cm", "hargaItem": 10000, "hargaDiskon": 0, "nilaiDiskon": 0, "stokItem": 4, "fitur": ["premium"] },
+        { "idItem": "ITEM-b4f1479f", "namaItem": "1 Liter", "imagesItem": ["https://images.pexels.com/photos/1652000/pexels-photo-1652000.jpeg"], "size": "1000", "unit": "Botol", "netto": "999", "dimensi": "25cm x 25cm x 25cm", "hargaItem": 20000, "hargaDiskon": 0, "nilaiDiskon": 0, "stokItem": 2, "fitur": ["premium"] },
+        { "idItem": "ITEM-d905fc17", "namaItem": "1.5 Liter", "imagesItem": ["https://iili.io/oTdsICx.md.jpg"], "size": "15000", "unit": "Botol", "netto": "1500", "dimensi": "25cm x 25cm x 25cm", "hargaItem": 30000, "hargaDiskon": 3000, "nilaiDiskon": 10, "stokItem": 2, "fitur": ["premium"] }
+      ]
+    },
+    {
       "idProduct": "PROD-269062b1-c936-440c-b85c-023ad3b4709e",
       "productName": "Ayam Kampung Pejantan",
       "productSlug": "ayam-kampung-pejantan",

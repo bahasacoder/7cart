@@ -173,14 +173,14 @@ const numericShippingPrice = Number(selectedShippingPrice || 0);
     //const totalPayable = totalHargaCart - totalHargaDiskon + biayaPengiriman + biayaLayanan
     
     // 3. Hitung total yang harus dibayar dengan proteksi nilai default
-    const calculatedTax = biayaPajak > 0 ? biayaPajak : totalHargaCart * 0.11;
+    //const calculatedTax = biayaPajak > 0 ? biayaPajak : totalHargaCart * 0.11;
+    const calculatedTax = biayaPajak > 0 ? biayaPajak : 0;
     const totalPayable = 
         (totalHargaCart ?? 0) - 
         (totalHargaDiskon ?? 0) + 
         numericShippingPrice + 
         biayaLayanan+ 
         calculatedTax;
-
     
     
     const formatIDR = (value: any) => {

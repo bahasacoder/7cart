@@ -4,10 +4,11 @@ import React, { useRef, useState, useEffect } from "react";
 import Image from "next/image";
 import { useReactToPrint } from "react-to-print";
 import { QRCodeSVG } from "qrcode.react";
-import { ArrowLeft, Printer } from "lucide-react";
+import { ArrowLeft, Printer, Share2, Loader2 } from "lucide-react"
 import PbcLogo from "@/public/pbc-logo.svg";
 import { useAppSelector } from "@/lib/hooks";
 import { RootState } from "@/lib/store";
+import { formatTanggalWITA } from "@/actions/generalFunctions"
 
 interface InvoiceProps {
   invoice?: any;
@@ -21,6 +22,7 @@ export default function ElegantResponsiveInvoice({
   onBack,
 }: InvoiceProps) {
   const [isMounted, setIsMounted] = useState(false);
+  const [isSharing, setIsSharing] = useState(false);
 
   useEffect(() => {
     setIsMounted(true);
@@ -49,16 +51,6 @@ export default function ElegantResponsiveInvoice({
     isMounted && !activeInvoice && (checkoutState?.items?.length ?? 0) > 0;
 
   const invoiceRef = useRef<HTMLDivElement>(null);
-
-  const handlePrint = useReactToPrint({
-    contentRef: invoiceRef,
-    documentTitle: `Invoice-${
-      activeInvoice?.invoiceNumber ||
-      (hasCheckoutFallback ? checkoutState.idCheckout : "") ||
-      invoiceNumberParam ||
-      "PasarBone"
-    }`,
-  });
 
   // Metadata Nota
   const invoiceNumber =
@@ -109,13 +101,15 @@ export default function ElegantResponsiveInvoice({
         ? Number(item.totalHargaList)
         : (unitPrice - discountPerUnit) * quantity;
 
-    const resolvedName =
-      item.productName ||
-      item.namaItem ||
-      item.name ||
-      item.title ||
-      item.description ||
-      "Item-Produk";
+     const resolvedName =
+      item.productName && item.namaItem && item.productName !== item.namaItem
+        ? `${item.productName} (${item.namaItem})`
+        : item.productName ||
+          item.namaItem ||
+          item.name ||
+          item.title ||
+          item.description ||
+          "Item-Produk";
 
     return {
       id: item.id || item.idList || idx,
@@ -128,7 +122,6 @@ export default function ElegantResponsiveInvoice({
       lineTotal,
     };
   });
-
 
   // Kalkulasi Finansial (Sinkron dengan properti checkoutSlice & invoiceSlice)
   const subtotal =
@@ -191,6 +184,107 @@ export default function ElegantResponsiveInvoice({
     const rounded = Math.round(Number(number) || 0);
     return "Rp " + rounded.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
   };
+  
+  const handlePrint = useReactToPrint({
+    contentRef: invoiceRef,
+    documentTitle: `Invoice-${
+      activeInvoice?.invoiceNumber ||
+      (hasCheckoutFallback ? checkoutState.idCheckout : "") ||
+      invoiceNumberParam ||
+      "PasarBone"
+    }`,
+  });
+
+  // FUNGSI GENERATE & SHARE PDF
+  const handleSharePdf = async () => {
+    if (!invoiceRef.current || isSharing) return;
+    setIsSharing(true);
+
+    try {
+      // Dynamic import agar tidak membebani SSR
+      const html2canvas = (await import("html2canvas-pro")).default;
+      const { jsPDF } = await import("jspdf");
+
+      const element = invoiceRef.current;
+
+      // Render elemen HTML invoice menjadi canvas resolusi tinggi
+      const canvas = await html2canvas(element, {
+        scale: 2,
+        useCORS: true,
+        backgroundColor: "#ffffff",
+        logging: false,
+      });
+
+      const imgData = canvas.toDataURL("image/png");
+
+      // Ukuran kertas A4 dalam milimeter (210 x 297 mm)
+      const pdf = new jsPDF({
+        orientation: "portrait",
+        unit: "mm",
+        format: "a4",
+      });
+
+      const pdfWidth = pdf.internal.pageSize.getWidth();
+      const pdfHeight = pdf.internal.pageSize.getHeight();
+      const imgProps = pdf.getImageProperties(imgData);
+      const imgHeight = (imgProps.height * pdfWidth) / imgProps.width;
+
+      let heightLeft = imgHeight;
+      let position = 0;
+
+      // Tambahkan halaman pertama
+      pdf.addImage(imgData, "PNG", 0, position, pdfWidth, imgHeight);
+      heightLeft -= pdfHeight;
+
+      // Tambahkan halaman lanjutan jika konten melebihi 1 halaman A4
+      while (heightLeft > 0) {
+        position = heightLeft - imgHeight;
+        pdf.addPage();
+        pdf.addImage(imgData, "PNG", 0, position, pdfWidth, imgHeight);
+        heightLeft -= pdfHeight;
+      }
+
+      const safeFileName = `Invoice-${
+        invoiceNumber !== "-" ? invoiceNumber : "PasarBone"
+      }.pdf`;
+      const pdfBlob = pdf.output("blob");
+      const pdfFile = new File([pdfBlob], safeFileName, {
+        type: "application/pdf",
+      });
+
+      const shareText = `Invoice ${invoiceNumber} - PasarBone\nPelanggan: ${clientInfo.name}\nTotal Tagihan: ${formatRupiah(grandTotal)}`;
+
+      // Cek apakah browser mendukung Web Share API untuk file PDF
+      if (
+        typeof navigator !== "undefined" &&
+        navigator.canShare &&
+        navigator.canShare({ files: [pdfFile] })
+      ) {
+        await navigator.share({
+          title: safeFileName,
+          text: shareText,
+          files: [pdfFile],
+        });
+      } else {
+        // Fallback Desktop: Unduh PDF otomatis & buka WhatsApp / salin teks
+        pdf.save(safeFileName);
+        if (navigator.clipboard) {
+          await navigator.clipboard.writeText(shareText);
+        }
+        alert(
+          `Browser ini belum mendukung fitur berbagi file langsung.\nFile "${safeFileName}" telah diunduh dan detail invoice disalin ke clipboard.`
+        );
+      }
+    } catch (error: any) {
+      // Abaikan error jika user membatalkan dialog share (AbortError)
+      if (error?.name !== "AbortError") {
+        console.error("Gagal membagikan PDF invoice:", error);
+        alert("Terjadi kendala saat membuat PDF. Silakan gunakan tombol Cetak A4 / Save PDF.");
+      }
+    } finally {
+      setIsSharing(false);
+    }
+  };
 
   const qrPaymentPayload = JSON.stringify({
     invoice: invoiceNumber,
@@ -218,14 +312,37 @@ export default function ElegantResponsiveInvoice({
           </span>
         </div>
 
-        <button
-          type="button"
-          onClick={() => handlePrint()}
-          className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-indigo-100 transition-all duration-200 hover:bg-indigo-700 active:scale-95"
-        >
-          <Printer className="w-4 h-4" />
-          Cetak A4 / Save PDF
-        </button>
+        <div className="flex flex-wrap items-center gap-2.5">
+          {/* TOMBOL SHARE PDF */}
+          <button
+            type="button"
+            onClick={handleSharePdf}
+            disabled={isSharing}
+            className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-emerald-100 transition-all duration-200 hover:bg-emerald-700 active:scale-95 disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {isSharing ? (
+              <>
+                <Loader2 className="w-4 h-4 animate-spin" />
+                Menyiapkan PDF...
+              </>
+            ) : (
+              <>
+                <Share2 className="w-4 h-4" />
+                Bagikan PDF
+              </>
+            )}
+          </button>
+
+          {/* TOMBOL CETAK A4 */}
+          <button
+            type="button"
+            onClick={() => handlePrint()}
+            className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-indigo-100 transition-all duration-200 hover:bg-indigo-700 active:scale-95"
+          >
+            <Printer className="w-4 h-4" />
+            Cetak A4 / Save PDF
+          </button>
+        </div>
       </div>
 
       {/* TARGET CETAK A4 */}
@@ -267,12 +384,12 @@ export default function ElegantResponsiveInvoice({
                 </span>
               </p>
               <p>
-                <span className="text-slate-400">Tanggal:</span> {invoiceDate}
+                <span className="text-slate-400">Tanggal:</span> {formatTanggalWITA(invoiceDate)}
               </p>
               {expireDate !== "-" && (
                 <p>
                   <span className="text-slate-400">Jatuh Tempo:</span>{" "}
-                  {expireDate}
+                  {formatTanggalWITA(expireDate)}
                 </p>
               )}
             </div>
@@ -417,7 +534,7 @@ export default function ElegantResponsiveInvoice({
 
             <div className="pt-3 border-t border-slate-200 flex justify-between items-center">
               <span className="font-bold text-slate-900">Grand Total</span>
-              <span className="text-lg font-black text-indigo-600">
+              <span className="text-lg font-black text-emerald-700">
                 {formatRupiah(grandTotal)}
               </span>
             </div>

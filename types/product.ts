@@ -10,6 +10,7 @@ export interface ProductItem {
   hargaDiskon: number;
   nilaiDiskon: number;
   stokItem: number;
+  fitur?: string[];
 }
 
 export interface Product {

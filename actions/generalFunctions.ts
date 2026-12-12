@@ -89,3 +89,24 @@ export const getTodayDate = (): string => {
   const day = String(now.getDate()).padStart(2, '0');
   return `${year}-${month}-${day}`; // Contoh hasil hari ini: "2026-12-02"
 };
+
+export const formatTanggalWITA = (dateInput?: string | Date | null): string => {
+  if (!dateInput) return "-";
+  const parsed = dateInput instanceof Date ? dateInput : new Date(dateInput);
+  if (Number.isNaN(parsed.getTime())) return String(dateInput);
+
+  const tanggal = parsed.toLocaleDateString("id-ID", {
+    timeZone: "Asia/Makassar",
+    day: "2-digit",
+    month: "long",
+    year: "numeric",
+  });
+
+  const waktu = parsed.toLocaleTimeString("id-ID", {
+    timeZone: "Asia/Makassar",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+
+  return `${tanggal}, ${waktu} WITA`;
+};

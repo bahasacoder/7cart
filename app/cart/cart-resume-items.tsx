@@ -259,7 +259,7 @@ export default function CartResumeItems({ itemsChecked: initialItemsChecked }: C
                                               <Button 
                                                 variant="default"
                                                 onClick={() => handleProceedToCheckout(initialItemsChecked.map((item) => item.idList))}
-                                                className="rounded-full flex w-full items-center justify-center rounded-lg bg-zinc-900 px-6 py-4 text-base font-semibold text-white shadow-sm transition-all hover:bg-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:cursor-not-allowed disabled:opacity-50"
+                                                className="rounded-full flex w-full items-center justify-center rounded-lg bg-zinc-900 px-6 py-6 text-base font-semibold text-white shadow-sm transition-all hover:bg-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:cursor-not-allowed disabled:opacity-50"
                                               >
                                                 Checkout
                                               </Button>

@@ -347,7 +347,7 @@ export default function ProductDetailClient({
                     disabled={selectedItem.stokItem <= 0}
                     className={`inline-flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg border px-6 py-3 text-sm font-semibold transition-all duration-300 active:scale-[0.96] disabled:cursor-not-allowed ${
                       isAdded
-                        ? "scale-[1.01] border-black bg-white text-black font-bold shadow-md"
+                        ? "scale-[1.01] border-emerald-100/50 text-black font-bold shadow-md bg-emerald-600"
                         : "border-black bg-black text-white hover:bg-zinc-800 hover:shadow-md disabled:border-zinc-200 disabled:bg-zinc-200 disabled:text-zinc-400"
                     }`}
                   >

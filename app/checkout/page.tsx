@@ -203,7 +203,7 @@ export default function CheckoutPage() {
     const invoiceNumber = `INV-${currentYear}-${randomDigits}`;
     const invoiceDate = new Date();
     const expireDate = new Date(invoiceDate);
-    expireDate.setDate(expireDate.getDate() + 7);
+    expireDate.setDate(expireDate.getDate() + 1);
 
     dispatch(
       addInvoice({
@@ -345,12 +345,12 @@ export default function CheckoutPage() {
             <ShoppingBag className="mx-auto mb-3 size-10 text-zinc-400" />
             <h2 className="text-lg font-bold text-black">
               Keranjang Belanja Kosong<br />
-              <i className="font-medium">Yuk, centang produk yang ingin dibeli sebelum checkout.</i>
+              <i className="font-light">Yuk, centang produk yang ingin dibeli sebelum checkout.</i>
             </h2>
             <p className="mt-1 text-sm text-zinc-500">
               Silakan pilih produk terlebih dahulu sebelum melakukan checkout.
             </p>
-            <div>
+            <div className="flex gap-2 justify-center">
               <Link
                 href="/cart"
                 className="mt-5 inline-flex items-center justify-center rounded-xl bg-black px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-zinc-800"
