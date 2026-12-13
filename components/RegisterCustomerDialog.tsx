@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { useDispatch } from 'react-redux';
-import { registerCustomer } from '@/store/customerSlice'; // Adjust import path to your slice
+import { registerCustomer } from '@/lib/features/customer/customerSlice'; // Adjust import path to your slice
 
 export default function RegisterCustomerDialog() {
   const dispatch = useDispatch();
