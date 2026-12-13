@@ -1,47 +1,100 @@
-import { createSlice } from '@reduxjs/toolkit';
+import { createSlice, PayloadAction } from '@reduxjs/toolkit';
+
+// Definisikan tipe level customer (bisa ditambah sesuai kebutuhan)
+export type CustomerLevel = 'Bronze' | 'Silver' | 'Gold' | 'Platinum' | string;
+
+// 1. Definisikan interface profil pelanggan agar type-safe
+export interface CustomerProfile {
+  id?: string;
+  idCustomer?: string;
+  uniqueName?: string;
+  firstName?: string;
+  lastName?: string;
+  email?: string;
+  phone?: string;
+  address?: string;
+  level?: CustomerLevel; // Properti level di dalam objek profil
+  [key: string]: unknown;
+}
 
 export interface CustomerState {
-    id: string;
-  currentCustomer: Record<string, unknown> | null;
+  id: string;
+  level: CustomerLevel; // State level aktif untuk akses cepat (misal: cek diskon di checkout)
+  currentCustomer: CustomerProfile | null;
   isRegistered: boolean;
 }
 
 const initialState: CustomerState = {
   id: '',
-  currentCustomer: null as Record<string, unknown> | null, // Menampung data profil pelanggan yang aktif
-  isRegistered: false,   // Status penanda sukses registrasi
+  level: 'Bronze', // Level default saat belum login/register
+  currentCustomer: null,
+  isRegistered: false,
 };
 
 const customerSlice = createSlice({
   name: 'customer',
   initialState,
   reducers: {
-    // Action untuk menyimpan data pelanggan setelah berhasil register
-    registerCustomer: (state, action) => {
-      state.currentCustomer = action.payload;
+    // Menyimpan data pelanggan setelah berhasil register dan menyinkronkan id serta level
+    registerCustomer: (state, action: PayloadAction<CustomerProfile>) => {
+      const assignedLevel = action.payload.level ?? 'Bronze';
+
+      state.currentCustomer = {
+        ...action.payload,
+        level: assignedLevel,
+      };
+      state.id = String(action.payload.id ?? action.payload.idCustomer ?? '');
+      state.level = assignedLevel;
       state.isRegistered = true;
     },
-    // Action untuk menghapus data pelanggan (misal saat logout)
+
+    // Menghapus seluruh data pelanggan saat logout (termasuk reset id dan level)
     logoutCustomer: (state) => {
+      state.id = '';
+      state.level = 'Bronze';
       state.currentCustomer = null;
       state.isRegistered = false;
     },
-    // Action untuk meriset status registrasi saja
+
+    // Meriset status penanda registrasi saja
     resetRegisterStatus: (state) => {
       state.isRegistered = false;
     },
-    // Tambahkan reducer ini di dalam object reducers pada customerSlice.js Anda
-    updateCustomer: (state, action) => {
+
+    // Memperbarui sebagian data pelanggan tanpa menimpa field lainnya
+    updateCustomer: (state, action: PayloadAction<Partial<CustomerProfile>>) => {
       state.currentCustomer = {
         ...(state.currentCustomer ?? {}),
-        ...action.payload // Menggabungkan data lama dengan data baru yang diubah
+        ...action.payload,
       };
+
+      // Perbarui state.id jika ikut diubah dalam payload
+      if (action.payload.id || action.payload.idCustomer) {
+        state.id = String(action.payload.id ?? action.payload.idCustomer);
+      }
+
+      // Perbarui state.level jika ikut diubah dalam payload
+      if (action.payload.level) {
+        state.level = action.payload.level;
+      }
+    },
+
+    // Reducer khusus untuk menaikkan atau mengubah level customer secara langsung
+    updateCustomerLevel: (state, action: PayloadAction<CustomerLevel>) => {
+      state.level = action.payload;
+      if (state.currentCustomer) {
+        state.currentCustomer.level = action.payload;
+      }
     },
   },
 });
 
-// Export actions untuk digunakan di komponen
-export const { registerCustomer, logoutCustomer, resetRegisterStatus, updateCustomer } = customerSlice.actions;
+export const {
+  registerCustomer,
+  logoutCustomer,
+  resetRegisterStatus,
+  updateCustomer,
+  updateCustomerLevel,
+} = customerSlice.actions;
 
-// Export reducer untuk didaftarkan di store.js
 export default customerSlice.reducer;

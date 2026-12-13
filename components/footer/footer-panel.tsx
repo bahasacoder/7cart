@@ -41,11 +41,14 @@ export default function Footer() {
         <div className="flex flex-col gap-5">
             <div className="text-lg font-medium">Resources</div>
             <ul className="text-muted-foreground space-y-3">
-                <li><a href="#" className="hover:text-foreground transition-colors duration-300">Ayam Kampung Asli</a></li>
-                <li><a href="#" className="hover:text-foreground transition-colors duration-300">Sapi Bali Lokal</a></li>
-                <li><a href="#" className="hover:text-foreground transition-colors duration-300">Padi / Beras</a></li>
-                <li><a href="#" className="hover:text-foreground transition-colors duration-300">Rempah</a></li>
-                <li><a href="#" className="hover:text-foreground transition-colors duration-300">Sayuran</a></li>
+                <li><a href="/about" className="hover:text-foreground transition-colors duration-300">About</a></li>
+                <li><a href="/contact" className="hover:text-foreground transition-colors duration-300">Contact</a></li>
+                <li><a href="/products" className="hover:text-foreground transition-colors duration-300">Products</a></li>              
+                <li><a href="/recipes" className="hover:text-foreground transition-colors duration-300">Recipes</a></li>
+                <li><a href="/todays" className="hover:text-foreground transition-colors duration-300">Todays</a></li>
+                <li><a href="/cart" className="hover:text-foreground transition-colors duration-300">Carts</a></li>
+                <li><a href="/checkout" className="hover:text-foreground transition-colors duration-300">Checkout</a></li>
+                <li><a href="/invoices" className="hover:text-foreground transition-colors duration-300">Invoices</a></li>
             </ul>
         </div>
         <div className="flex flex-col gap-5">
