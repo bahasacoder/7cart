@@ -51,14 +51,13 @@ export default function Footer() {
         <div className="flex flex-col gap-5">
             <div className="text-lg font-medium">Help and Support</div>
             <ul className="text-muted-foreground space-y-3">
-                <li><a href="#" className="hover:text-foreground transition-colors duration-300">Support</a></li>
-                <li><a href="#" className="hover:text-foreground transition-colors duration-300">Affiliation Program</a></li>
+                <li><a href="category" className="hover:text-foreground transition-colors duration-300">Category</a></li>
+                <li><a href="search" className="hover:text-foreground transition-colors duration-300">Search</a></li>
                 <li><a href="#" className="hover:text-foreground transition-colors duration-300">FAQs</a></li>
-                <li><a href="#" className="hover:text-foreground transition-colors duration-300">Discord Community</a></li>
-                <li><a href="#" className="hover:text-foreground transition-colors duration-300">Blog</a></li>
-                <li><a href="#" className="hover:text-foreground transition-colors duration-300">About Us</a></li>
-                <li><a href="#" className="hover:text-foreground transition-colors duration-300">Contact Us</a></li>
-                <li><a href="#" className="hover:text-foreground transition-colors duration-300">Hire Us</a></li>
+                <li><a href="recipes" className="hover:text-foreground transition-colors duration-300">Recipes</a></li>
+                <li><a href="about" className="hover:text-foreground transition-colors duration-300">About Us</a></li>
+                <li><a href="contact" className="hover:text-foreground transition-colors duration-300">Contact Us</a></li>
+                <li><a href="how-to-order" className="hover:text-foreground transition-colors duration-300">How To Order</a></li>
             </ul>
         </div>
         <div className="flex flex-col gap-5">
