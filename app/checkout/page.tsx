@@ -62,9 +62,10 @@ const initialSecondaryAddress: AddressForm = {
 
 export default function CheckoutPage() {
   // 1. ALL Hooks must be declared at the very top (no early returns allowed above this!)
-  const router = useRouter();
+   const router = useRouter();
   const dispatch = useAppDispatch();
 
+  // 1. All useState & useRef hooks
   const [isMounted, setIsMounted] = useState(false);
   const [customerId, setCustomerId] = useState("");
   const [primaryAddress, setPrimaryAddress] = useState<AddressForm>(
@@ -83,19 +84,19 @@ export default function CheckoutPage() {
 
   const lockedCheckoutIdsRef = useRef<string[]>([]);
 
-  
-  // 2. Ambil state Cart & Checkout dari Redux
+  // 2. Ambil state Cart, Checkout & Customer dari Redux
   const cartItems = useAppSelector((state) => state.cart.items) ?? [];
   const checkoutState = useAppSelector((state) => state.checkout);
-
+  const { id: reduxCustomerId, currentCustomer } = useAppSelector(
+    (state) => state.customer
+  );
   const activeCheckoutId =
     typeof checkoutState === "object" &&
     checkoutState !== null &&
     "idCheckout" in checkoutState
       ? checkoutState.idCheckout
       : undefined;
-      
-  
+
   // 3. Ambil daftar item yang dicentang untuk checkout dari custom hook (1x saja)
   const itemCheckoutData = useAmbilListItemCheckout(activeCheckoutId);
   const { biayaPengiriman } = itemCheckoutData;
@@ -111,7 +112,7 @@ export default function CheckoutPage() {
     [checkedCheckoutItems]
   );
   const idCheckout = checkoutState?.idCheckout;
-  
+
   // 5. Client-only initialization (Hydration-safe)
   useEffect(() => {
     const newCustomerId = generateCartId("CUST-");
@@ -123,11 +124,45 @@ export default function CheckoutPage() {
     setIsMounted(true);
   }, []);
 
-  // 6. ONLY place early return AFTER every single Hook in the component has been called!
+  // 6. Sync Redux customer data into primaryAddress when logged in/registered
+  useEffect(() => {
+    if (!currentCustomer) return;
+
+    const combinedName = [currentCustomer.firstName, currentCustomer.lastName]
+      .filter(Boolean)
+      .join(" ")
+      .trim();
+
+    const resolvedFullName =
+      combinedName ||
+      currentCustomer.uniqueName ||
+      (typeof currentCustomer.name === "string" ? currentCustomer.name : "");
+
+    const resolvedId =
+      reduxCustomerId ||
+      currentCustomer.idCustomer ||
+      currentCustomer.id ||
+      "";
+
+    if (resolvedId) {
+      setCustomerId(resolvedId);
+    }
+
+    setPrimaryAddress((prev) => ({
+      ...prev,
+      idCustomer: resolvedId || prev.idCustomer,
+      fullName: prev.fullName || resolvedFullName,
+      phone: prev.phone || currentCustomer.phone || "",
+      email: prev.email || currentCustomer.email || "",
+    }));
+  }, [currentCustomer, reduxCustomerId]);
+
+  // 7. ONLY place early return AFTER every single Hook in the component has been called!
   if (!isMounted) {
     return null;
   }
 
+  // 8. Event handlers & non-hook logic below early return
   const handlePrimaryChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
   ) => {
@@ -402,7 +437,7 @@ export default function CheckoutPage() {
                           <input
                             type="text"
                             name="idCustomer"
-                            value={customerId}
+                            value={customerId || reduxCustomerId}
                             readOnly
                             disabled
                             className="w-full rounded-xl border border-zinc-300 bg-white px-3.5 py-2.5 text-sm text-black outline-hidden transition-colors focus:border-black"

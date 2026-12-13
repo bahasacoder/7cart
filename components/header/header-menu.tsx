@@ -11,8 +11,8 @@ import {
   type ReactNode,
 } from 'react'
 import Image from 'next/image'
-import Link from 'next/link'
-import {
+import { useRouter } from 'next/navigation'
+import Link from 'next/link';import {
   CreditCardIcon,
   LogInIcon,
   MenuIcon,
@@ -22,6 +22,7 @@ import {
   ShoppingBagIcon,
   ShoppingCartIcon,
   Trash2Icon,
+  User, LogOut,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
@@ -40,6 +41,8 @@ import PbcLogo from '@/public/pbc-logo.svg'
 import { formatIDR } from '@/actions/generalFunctions';
 import { removeItemFromCart, onUpdateQuantity, increaseQuantity, decreaseQuantity, clearCart } from '@/lib/features/cart/cartSlice';
 import { useAppSelector, useAppDispatch } from "@/lib/hooks";
+import { logoutCustomer } from '@/lib/features/customer/customerSlice';
+import RegisterCustomerDialog from "@/components/RegisterCustomerDialog"
 import SearchDialogButton from "@/components/SearchDialogButton";
 
 type HeaderProps = {
@@ -48,6 +51,7 @@ type HeaderProps = {
 }
 
 const HeaderMenu = ({ navigationData, className }: HeaderProps) => {
+  const router = useRouter();
   const [isScrolled, setIsScrolled] = useState(false);
   const dispatch = useAppDispatch();
   const cartItems = useAppSelector((state) => state.cart.items) ?? [];
@@ -55,6 +59,10 @@ const HeaderMenu = ({ navigationData, className }: HeaderProps) => {
   const [mounted, setMounted] = useState(false);
   const [isMounted, setIsMounted] = useState(false);
 
+  const [isRegisterOpen, setIsRegisterOpen] = useState(false);
+  const { isRegistered, currentCustomer, level } = useAppSelector(
+    (state) => state.customer
+  );
   
   useEffect(() => {
     setMounted(true);
@@ -69,7 +77,9 @@ const HeaderMenu = ({ navigationData, className }: HeaderProps) => {
       window.removeEventListener('scroll', handleScroll)
     }
   }, [])
-  
+
+  const showCustomerUI = mounted && isRegistered && currentCustomer;
+
   const totalItemsCount = cartItems.reduce(
     (total, item) => total + (Number(item.quantity) || 0),
     0
@@ -163,112 +173,148 @@ const HeaderMenu = ({ navigationData, className }: HeaderProps) => {
 
 
     {/* Kanan: Action Controls */}
-    <div className='flex shrink-0 items-center gap-1.5 sm:gap-2.5'>
-      <div className="flex items-center gap-3">
-          {/* Ikon Search Dialog */}
-          <SearchDialogButton />
+    <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+      {/* Search Dialog Icon */}
+      <SearchDialogButton />
 
-          {/* Ikon Keranjang / Menu lainnya */}
-        </div>
-          <TooltipProvider>
-            {/* Cart Button (Link) */}
-           <Tooltip>
-            <TooltipTrigger>
-              <Link
-                href="/cart"
-                className="border-input bg-background hover:bg-accent hover:text-accent-foreground relative inline-flex size-9 items-center justify-center rounded-full border shadow-xs transition-colors"
-              >
-                <ShoppingCartIcon className="size-4" />
-                <span className="sr-only">Cart</span>
-                {displayCountCart > 0 && (
-                  <span className="bg-primary text-primary-foreground ring-background absolute -top-1.5 -right-1.5 flex size-5 items-center justify-center rounded-full text-[10px] font-bold ring-2">
-                    {displayCountCart > 99 ? "99+" : displayCountCart}
-                  </span>
-                )}
-              </Link>
-            </TooltipTrigger>
-            <TooltipContent>Cart</TooltipContent>
-          </Tooltip>
-            {/* Checkout Button (Icon Only) */}
-            <Tooltip>
-              <TooltipTrigger>
-                <Link
-                  href="/checkout"
-                  className="relative border-input bg-background hover:bg-accent hover:text-accent-foreground inline-flex size-9 items-center justify-center rounded-full border shadow-xs transition-colors"
-                >
-                  <CreditCardIcon className="size-4" />
-                  <span className="sr-only">Checkout</span>
-                  
-                  {/* Only render the badge after client hydration completes */}
-                  {mounted && displayCountCheckout > 0 && (
-                    <span className="bg-primary text-primary-foreground ring-background absolute -top-1.5 -right-1.5 flex size-5 items-center justify-center rounded-full text-[10px] font-bold ring-2">
-                      {displayCountCheckout > 99 ? "99+" : displayCountCheckout}
-                    </span>
-                  )}
-                </Link>
-              </TooltipTrigger>
-              <TooltipContent>Checkout</TooltipContent>
-            </Tooltip>
-            {/* Invoice Print Button (Link) */}
-            <Tooltip>
-              <TooltipTrigger>
-                <Link
-                  href="/invoices"
-                  className="border-input bg-background hover:bg-accent hover:text-accent-foreground relative inline-flex size-9 items-center justify-center rounded-full border shadow-xs transition-colors"
-                >
-                  <PrinterIcon className="size-4" />
-                  <span className="sr-only">Invoice Print</span>
-
-                  {displayCountInvoice > 0 && (
-                    <span className="bg-primary text-primary-foreground ring-background absolute -top-1.5 -right-1.5 flex size-5 items-center justify-center rounded-full text-[10px] font-bold ring-2">
-                      {displayCountInvoice > 99 ? "99+" : displayCountInvoice}
-                    </span>
-                  )}
-                </Link>
-              </TooltipTrigger>
-              <TooltipContent>Invoice Print</TooltipContent>
-            </Tooltip>
-
-            {/* Mobile Login Button (Icon Only) */}
-            <Tooltip>
-              <TooltipTrigger>
-                <Link
-                  href='/login'
-                  className='bg-primary text-primary-foreground hover:bg-primary/90 inline-flex size-9 items-center justify-center rounded-full transition-colors sm:hidden'
-                >
-                  <LogInIcon className='size-4' />
-                  <span className='sr-only'>Login</span>
-                </Link>
-              </TooltipTrigger>
-              <TooltipContent>Login</TooltipContent>
-            </Tooltip>
-          </TooltipProvider>
-
-          {/* Desktop Login Button */}
-          <Link
-            href='/login'
-            className='bg-primary text-primary-foreground hover:bg-primary/90 inline-flex h-9 items-center justify-center rounded-full px-4 py-2 text-sm font-medium transition-colors max-sm:hidden'
+      <TooltipProvider>
+        {/* Cart Button */}
+        <Tooltip>
+          <TooltipTrigger
+            type="button"
+            onClick={() => router.push('/cart')}
+            aria-label="Cart"
+            className="border-input bg-background hover:bg-accent hover:text-accent-foreground relative inline-flex size-9 shrink-0 items-center justify-center rounded-full border shadow-xs transition-colors"
           >
-            Login
+            <ShoppingCartIcon className="size-4" />
+            <span className="sr-only">Cart</span>
+            {mounted && displayCountCart > 0 && (
+              <span className="bg-primary text-primary-foreground ring-background absolute -top-1 -right-1 flex size-4 items-center justify-center rounded-full text-[9px] font-bold ring-2 sm:-top-1.5 sm:-right-1.5 sm:size-5 sm:text-[10px]">
+                {displayCountCart > 99 ? '99+' : displayCountCart}
+              </span>
+            )}
+          </TooltipTrigger>
+          <TooltipContent>Cart</TooltipContent>
+        </Tooltip>
+
+        {/* Checkout Button */}
+        <Tooltip>
+          <TooltipTrigger
+            type="button"
+            onClick={() => router.push('/checkout')}
+            aria-label="Checkout"
+            className="border-input bg-background hover:bg-accent hover:text-accent-foreground relative inline-flex size-9 shrink-0 items-center justify-center rounded-full border shadow-xs transition-colors"
+          >
+            <CreditCardIcon className="size-4" />
+            <span className="sr-only">Checkout</span>
+            {mounted && displayCountCheckout > 0 && (
+              <span className="bg-primary text-primary-foreground ring-background absolute -top-1 -right-1 flex size-4 items-center justify-center rounded-full text-[9px] font-bold ring-2 sm:-top-1.5 sm:-right-1.5 sm:size-5 sm:text-[10px]">
+                {displayCountCheckout > 99 ? '99+' : displayCountCheckout}
+              </span>
+            )}
+          </TooltipTrigger>
+          <TooltipContent>Checkout</TooltipContent>
+        </Tooltip>
+
+        {/* Invoice Print Button */}
+        <Tooltip>
+          <TooltipTrigger
+            type="button"
+            onClick={() => router.push('/invoices')}
+            aria-label="Invoice Print"
+            className="border-input bg-background hover:bg-accent hover:text-accent-foreground relative inline-flex size-9 shrink-0 items-center justify-center rounded-full border shadow-xs transition-colors"
+          >
+            <PrinterIcon className="size-4" />
+            <span className="sr-only">Invoice Print</span>
+            {mounted && displayCountInvoice > 0 && (
+              <span className="bg-primary text-primary-foreground ring-background absolute -top-1 -right-1 flex size-4 items-center justify-center rounded-full text-[9px] font-bold ring-2 sm:-top-1.5 sm:-right-1.5 sm:size-5 sm:text-[10px]">
+                {displayCountInvoice > 99 ? '99+' : displayCountInvoice}
+              </span>
+            )}
+          </TooltipTrigger>
+          <TooltipContent>Invoice Print</TooltipContent>
+        </Tooltip>
+
+        {/* Unified Login Button (Icon on Mobile, Pill on Desktop) */}
+        {!showCustomerUI && (
+          <Tooltip>
+            <TooltipTrigger
+              type="button"
+              onClick={() => setIsRegisterOpen(true)}
+              aria-label="Login"
+              className="bg-primary text-primary-foreground hover:bg-primary/90 inline-flex size-9 shrink-0 items-center justify-center rounded-full text-sm font-medium transition-colors sm:w-auto sm:px-4 sm:py-2"
+            >
+              <LogInIcon className="size-4 sm:hidden" />
+              <span className="max-sm:hidden">Login</span>
+            </TooltipTrigger>
+            <TooltipContent className="sm:hidden">Login</TooltipContent>
+          </Tooltip>
+        )}
+      </TooltipProvider>
+
+      {/* Logged-In Customer Profile Icon + Hover/Tap Logout Dropdown */}
+      {showCustomerUI && currentCustomer && (
+        <div className="group relative inline-flex shrink-0 items-center">
+          <Link
+            href="/profile"
+            title={`${String(currentCustomer.name)} (${level})`}
+            aria-label={`Customer profile: ${String(currentCustomer.name)} (${level})`}
+            className="bg-primary/10 text-primary hover:bg-primary/20 relative inline-flex size-9 shrink-0 items-center justify-center rounded-full transition-colors"
+          >
+            <User className="size-4 sm:size-5" />
+            <span
+              className="ring-background absolute right-0 bottom-0 block size-2.5 rounded-full bg-amber-500 ring-2"
+              aria-hidden="true"
+            />
           </Link>
 
-          {/* Mobile Menu Dropdown */}
-          <MenuDropdown
-            align='end'
-            navigationData={navigationData as ComponentProps<typeof MenuDropdown>['navigationData']}
-            trigger={
-              <Button
-                variant='outline'
-                size='icon'
-                className='rounded-full lg:hidden'
+          {/* Dropdown Menu */}
+          <div className="invisible absolute top-full right-0 z-50 pt-2 opacity-0 transition-all duration-150 group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100">
+            <div className="border-border bg-popover text-popover-foreground min-w-[160px] rounded-xl border p-1.5 shadow-lg">
+              <div className="border-border mb-1 border-b px-2.5 py-1.5">
+                <p className="truncate text-xs font-semibold">
+                  {String(currentCustomer.name)}
+                </p>
+                <p className="text-muted-foreground text-[11px]">Level: {level}</p>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => dispatch(logoutCustomer())}
+                className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs font-medium text-red-600 transition-colors hover:bg-red-500/10 dark:text-red-400"
               >
-                <MenuIcon className='size-4' />
-                <span className='sr-only'>Menu</span>
-              </Button>
-            }
-          />
+                <LogOut className="size-3.5 shrink-0" />
+                <span>Logout</span>
+              </button>
+            </div>
+          </div>
         </div>
-      </div>
+      )}
+
+      <RegisterCustomerDialog
+        isOpen={isRegisterOpen}
+        onClose={() => setIsRegisterOpen(false)}
+      />
+
+      {/* Mobile Menu Dropdown */}
+      <MenuDropdown
+        align="end"
+        navigationData={
+          navigationData as ComponentProps<typeof MenuDropdown>['navigationData']
+        }
+        trigger={
+          <Button
+            variant="outline"
+            size="icon"
+            className="size-9 shrink-0 rounded-full lg:hidden"
+          >
+            <MenuIcon className="size-4" />
+            <span className="sr-only">Menu</span>
+          </Button>
+        }
+      />
+    </div>
+    </div>
     </header>
   )
 }
