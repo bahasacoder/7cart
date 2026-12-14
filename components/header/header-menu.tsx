@@ -44,6 +44,7 @@ import { useAppSelector, useAppDispatch } from "@/lib/hooks";
 import { logoutCustomer } from '@/lib/features/customer/customerSlice';
 import RegisterCustomerDialog from "@/components/RegisterCustomerDialog"
 import SearchDialogButton from "@/components/SearchDialogButton";
+import { unique } from 'next/dist/build/utils';
 
 type HeaderProps = {
   navigationData: NavigationSection[]
@@ -77,6 +78,23 @@ const HeaderMenu = ({ navigationData, className }: HeaderProps) => {
       window.removeEventListener('scroll', handleScroll)
     }
   }, [])
+
+  // Derive display name and initials from customerSlice
+  const firstName = currentCustomer?.firstName?.trim() ?? '';
+  const lastName = currentCustomer?.lastName?.trim() ?? '';
+  const fullName =
+    [firstName, lastName].filter(Boolean).join(' ') ||
+    currentCustomer?.uniqueName ||
+    'Pelanggan';
+
+  const initials = fullName
+    .split(' ')
+    .map((part) => part[0])
+    .join('')
+    .toUpperCase()
+    .slice(0, 2);
+
+  const avatarUrl = currentCustomer?.avatar ? String(currentCustomer.avatar) : ''
 
   const showCustomerUI = mounted && isRegistered && currentCustomer;
 
@@ -273,7 +291,7 @@ const HeaderMenu = ({ navigationData, className }: HeaderProps) => {
             <div className="border-border bg-popover text-popover-foreground min-w-[160px] rounded-xl border p-1.5 shadow-lg">
               <div className="border-border mb-1 border-b px-2.5 py-1.5">
                 <p className="truncate text-xs font-semibold">
-                  {String(currentCustomer.name)}
+                  {String(fullName)}
                 </p>
                 <p className="text-muted-foreground text-[11px]">Level: {level}</p>
               </div>

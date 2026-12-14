@@ -8,12 +8,22 @@ export interface CustomerProfile {
   id?: string;
   idCustomer?: string;
   uniqueName?: string;
+  avatar?: string;
   firstName?: string;
   lastName?: string;
   email?: string;
   phone?: string;
   address?: string;
-  level?: CustomerLevel; // Properti level di dalam objek profil
+  city?: string;
+  province?: string;
+  postalCode?: string;
+  notes?: string;
+  secondaryAddress?: string;
+  secondaryCity?: string;
+  secondaryProvince?: string;
+  secondaryPostalCode?: string;
+  secondaryNotes?: string;
+  level?: CustomerLevel;
   [key: string]: unknown;
 }
 
@@ -37,15 +47,52 @@ const customerSlice = createSlice({
   reducers: {
     // Menyimpan data pelanggan setelah berhasil register dan menyinkronkan id serta level
     registerCustomer: (state, action: PayloadAction<CustomerProfile>) => {
-      const assignedLevel = action.payload.level ?? 'Bronze';
+      const customer = action.payload;
+      const resolvedId = customer.idCustomer || customer.id || state.id;
+      const resolvedLevel = customer.level || state.level || 'Bronze';
 
+      state.id = resolvedId;
+      state.level = resolvedLevel;
       state.currentCustomer = {
-        ...action.payload,
-        level: assignedLevel,
+        ...customer,
+        id: resolvedId,
+        idCustomer: resolvedId,
+        level: resolvedLevel,
       };
-      state.id = String(action.payload.id ?? action.payload.idCustomer ?? '');
-      state.level = assignedLevel;
       state.isRegistered = true;
+    },
+
+    // Meriset status penanda registrasi saja
+    resetRegisterStatus: (state) => {
+      state.isRegistered = false;
+    },
+
+    // Memperbarui sebagian data pelanggan tanpa menimpa field lainnya
+    updateCustomer: (state, action: PayloadAction<Partial<CustomerProfile>>) => {
+      if (!state.currentCustomer) return;
+
+      const updatedProfile: CustomerProfile = {
+        ...state.currentCustomer,
+        ...action.payload,
+      };
+
+      // Sync top-level state if id or level changed
+      if (action.payload.idCustomer || action.payload.id) {
+        state.id = String(action.payload.idCustomer || action.payload.id);
+      }
+      if (action.payload.level) {
+        state.level = action.payload.level;
+      }
+
+      state.currentCustomer = updatedProfile;
+    },
+
+    // Reducer khusus untuk menaikkan atau mengubah level customer secara langsung
+    updateCustomerLevel: (state, action: PayloadAction<CustomerLevel>) => {
+      state.level = action.payload;
+      if (state.currentCustomer) {
+        state.currentCustomer.level = action.payload;
+      }
     },
 
     // Menghapus seluruh data pelanggan saat logout (termasuk reset id dan level)
@@ -56,36 +103,6 @@ const customerSlice = createSlice({
       state.isRegistered = false;
     },
 
-    // Meriset status penanda registrasi saja
-    resetRegisterStatus: (state) => {
-      state.isRegistered = false;
-    },
-
-    // Memperbarui sebagian data pelanggan tanpa menimpa field lainnya
-    updateCustomer: (state, action: PayloadAction<Partial<CustomerProfile>>) => {
-      state.currentCustomer = {
-        ...(state.currentCustomer ?? {}),
-        ...action.payload,
-      };
-
-      // Perbarui state.id jika ikut diubah dalam payload
-      if (action.payload.id || action.payload.idCustomer) {
-        state.id = String(action.payload.id ?? action.payload.idCustomer);
-      }
-
-      // Perbarui state.level jika ikut diubah dalam payload
-      if (action.payload.level) {
-        state.level = action.payload.level;
-      }
-    },
-
-    // Reducer khusus untuk menaikkan atau mengubah level customer secara langsung
-    updateCustomerLevel: (state, action: PayloadAction<CustomerLevel>) => {
-      state.level = action.payload;
-      if (state.currentCustomer) {
-        state.currentCustomer.level = action.payload;
-      }
-    },
   },
 });
 
