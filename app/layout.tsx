@@ -34,11 +34,7 @@ export default function RootLayout({
         className={`${inter.variable} ${spaceGrotesk.variable} font-sans antialiased`}
       >
         <ReduxProvider>
-          <Suspense fallback={<div className="h-16 w-full" />}>
-            <StickyMenu />
-          </Suspense>
           {children}
-          <FooterPanel />
         </ReduxProvider>
       </body>
     </html>

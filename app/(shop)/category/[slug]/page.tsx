@@ -53,6 +53,17 @@ async function CategoryContent({
     )
   );
 
+  const categoryCounts = allProducts.reduce<Record<string, number>>((acc, product) => {
+    // Gunakan Set per produk agar kategori duplikat di 1 produk tidak terhitung ganda
+    const normalizedCats = new Set(
+      product.categories.map((c) => c.toLowerCase().trim())
+    );
+    normalizedCats.forEach((cat) => {
+      acc[cat] = (acc[cat] ?? 0) + 1;
+    });
+    return acc;
+  }, {});
+
   const categoryTitle =
     decodedSlug.charAt(0).toUpperCase() + decodedSlug.slice(1);
 
@@ -95,8 +106,16 @@ async function CategoryContent({
 
           {/* Navigasi Pill Kategori Lainnya */}
           <div className="flex flex-wrap gap-2">
+            <Link
+              href="/category"
+              className="px-4 py-2 rounded-full text-xs sm:text-sm font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition"
+            >
+              Semua ({allProducts.length})
+            </Link>
             {uniqueCategories.map((cat) => {
               const isActive = cat === decodedSlug;
+              const count = categoryCounts[cat] ?? 0;
+
               return (
                 <Link
                   key={cat}
@@ -107,10 +126,11 @@ async function CategoryContent({
                       : "bg-slate-100 text-slate-700 hover:bg-slate-200"
                   }`}
                 >
-                  {cat}
+                  {cat} ({count})
                 </Link>
               );
             })}
+
           </div>
         </div>
       </div>

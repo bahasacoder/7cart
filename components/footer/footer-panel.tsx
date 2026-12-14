@@ -52,9 +52,18 @@ export default function Footer() {
                 <li><a href="/category" className="hover:text-foreground transition-colors duration-300">Categories</a></li>
                 <li><a href="/search" className="hover:text-foreground transition-colors duration-300">Search</a></li>
                 <li><a href="/faqs" className="hover:text-foreground transition-colors duration-300">FAQs</a></li>
-                <li><a href="/how-to-order" className="hover:text-foreground transition-colors duration-300">How To Order</a></li>
-                <li><a href="/https://pasarbonerecipes.blogspot.com/" className="hover:text-foreground transition-colors duration-300">Blog Recipes</a></li>
-            </ul>
+                <li><a href="/how-to-order" className="hover:text-foreground transition-colors duration-300">Cara Pemesanan</a></li>
+                <li>
+                  <a
+                    href="https://pasarbonerecipes.blogspot.com/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hover:text-foreground transition-colors duration-300"
+                  >
+                    Blog Recipes
+                  </a>
+                </li>
+             </ul>
         </div>
         <div className="flex flex-col gap-5">
             <div className="text-lg font-medium">Legal</div>
