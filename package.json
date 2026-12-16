@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
+    "@octokit/rest": "^22.0.1",
     "@react-pdf-kit/viewer": "^2.12.0",
     "@react-pdf/renderer": "^4.9.2",
     "@reduxjs/toolkit": "^2.16.0",
