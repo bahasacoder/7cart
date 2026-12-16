@@ -2,7 +2,7 @@
 
 import React, { useRef, useState } from "react";
 import Image from "next/image";
-import { Product, ProductItem } from "@/lib/types/product";
+import { Product, ProductItem } from "@/types/product";
 import { useDispatch } from "react-redux";
 import { addItemToCart } from "@/lib/features/cart/cartSlice";
 import { generateCartId, formatRibuan } from "@/lib/functions/generalApp";

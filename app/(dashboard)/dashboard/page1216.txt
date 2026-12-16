@@ -1,0 +1,195 @@
+"use client";
+
+import { FormEvent, useState } from "react";
+import SidebarContent, { NAV_GROUPS } from "./SidebarContent";
+import ProductCatalog from "./products/ProductCatalog";
+ //AddItemDialog
+import ProductTableEditor from "./products/ProductTableEditor";
+import { handleGitHubFileRequest } from "@/lib/githubFile";
+import type { Product } from "@/types/product";
+
+const RECENT_ORDERS = [
+  { id: "#ORD-4821", customer: "Rina Wulandari", amount: "$142.00", status: "Paid" },
+  { id: "#ORD-4820", customer: "Budi Santoso", amount: "$89.50", status: "Pending" },
+  { id: "#ORD-4819", customer: "Siti Rahma", amount: "$310.00", status: "Paid" },
+  { id: "#ORD-4818", customer: "Andi Pratama", amount: "$64.00", status: "Paid" },
+];
+
+export default function AdminDashboardPage() {
+  const [activeTab, setActiveTab] = useState("Products");
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [darkMode, setDarkMode] = useState(false);
+
+  // GitHub Repo State
+  const [token, setToken] = useState("");
+  const [owner, setOwner] = useState("");
+  const [repo, setRepo] = useState("");
+  const [path, setPath] = useState("data/databae.json");
+  const [branch, setBranch] = useState("");
+  const [products, setProducts] = useState<Product[] | undefined>(undefined);
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState("");
+
+  const targetReady = Boolean(token.trim() && owner.trim() && repo.trim() && path.trim());
+
+  async function handleLoad(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setBusy(true);
+    setNotice("");
+    try {
+      const result = await handleGitHubFileRequest("GET", token, {
+        owner,
+        repo,
+        path,
+        ...(branch.trim() ? { ref: branch } : {}),
+      });
+      if (!result.content) throw new Error("File content is empty.");
+      const parsed = JSON.parse(result.content);
+      if (Array.isArray(parsed?.products)) {
+        setProducts(parsed.products);
+      }
+      setNotice("Data produk berhasil dimuat dari GitHub.");
+    } catch (err) {
+      setNotice(err instanceof Error ? err.message : "Gagal memuat file JSON.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const sharedSidebarProps = {
+    navGroups: NAV_GROUPS,
+    activeTab,
+    onSelectTab: setActiveTab,
+    darkMode,
+    onToggleDarkMode: () => setDarkMode((prev) => !prev),
+    token,
+    setToken,
+    owner,
+    setOwner,
+    repo,
+    setRepo,
+    path,
+    setPath,
+    branch,
+    setBranch,
+    targetReady,
+    busy,
+    onSubmit: handleLoad,
+  };
+
+  return (
+    <div className={darkMode ? "dark" : ""}>
+      <div className="flex min-h-screen bg-zinc-50 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100">
+        {/* Desktop Sidebar */}
+        <aside className="hidden w-72 shrink-0 border-r border-zinc-200 lg:block dark:border-zinc-800">
+          <div className="sticky top-0 h-screen overflow-y-auto">
+            <SidebarContent {...sharedSidebarProps} />
+          </div>
+        </aside>
+
+        {/* Mobile Drawer */}
+        {mobileOpen && (
+          <div
+            className="fixed inset-0 z-50 flex bg-black/50 backdrop-blur-xs lg:hidden"
+            onClick={() => setMobileOpen(false)}
+          >
+            <aside
+              className="h-full w-72 overflow-y-auto border-r border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <SidebarContent
+                {...sharedSidebarProps}
+                onCloseMobile={() => setMobileOpen(false)}
+              />
+            </aside>
+          </div>
+        )}
+
+        {/* Main Column */}
+        <div className="flex min-w-0 flex-1 flex-col">
+          {/* Top Header */}
+          <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-zinc-200 bg-white/85 px-4 backdrop-blur-md sm:px-6 dark:border-zinc-800 dark:bg-zinc-950/85">
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                onClick={() => setMobileOpen(true)}
+                aria-label="Open menu"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-zinc-200 lg:hidden dark:border-zinc-800"
+              >
+                ☰
+              </button>
+              <span className="text-sm font-semibold">{activeTab}</span>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setDarkMode((prev) => !prev)}
+              className="rounded-lg border border-zinc-200 px-3 py-1.5 text-xs font-medium hover:bg-zinc-100 dark:border-zinc-800 dark:hover:bg-zinc-900"
+            >
+              {darkMode ? "☀ Light" : "☾ Dark"}
+            </button>
+          </header>
+
+          {/* Main Content */}
+          <main className="mx-auto w-full max-w-7xl flex-1 space-y-6 p-4 sm:p-6">
+            <div>
+              <h1 className="text-2xl font-bold tracking-tight">{activeTab}</h1>
+              <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
+                Welcome back, Aigars. Summary of your workspace metrics today.
+              </p>
+            </div>
+
+            {notice && (
+              <div className="rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-xs font-medium dark:border-zinc-800 dark:bg-zinc-900">
+                {notice}
+              </div>
+            )}
+
+            {/* Dynamic Tab Content */}
+            {activeTab === "Products" && (
+              <ProductTableEditor
+                initialProducts={products}
+                githubConfig={{ token, owner, repo, path, branch }}
+                onProductsUpdated={setProducts}
+              />
+            )}
+
+            {activeTab === "eCommerce" && (
+              <ProductCatalog products={products} />
+            )}
+
+            {activeTab === "Orders" && (
+              <div className="rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900">
+                <h2 className="mb-3 text-sm font-semibold">Recent Orders</h2>
+                <div className="divide-y divide-zinc-100 dark:divide-zinc-800">
+                  {RECENT_ORDERS.map((order) => (
+                    <div key={order.id} className="flex items-center justify-between py-3 text-xs">
+                      <div>
+                        <p className="font-semibold">{order.customer}</p>
+                        <p className="font-mono text-[11px] text-zinc-500">{order.id}</p>
+                      </div>
+                      <div className="text-right">
+                        <p className="font-semibold">{order.amount}</p>
+                        <span className="text-[11px] text-emerald-600">{order.status}</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {activeTab !== "Products" &&
+              activeTab !== "eCommerce" &&
+              activeTab !== "Orders" && (
+                <div className="rounded-2xl border border-zinc-200 bg-white p-6 text-xs text-zinc-500 dark:border-zinc-800 dark:bg-zinc-900">
+                  Halaman <strong>{activeTab}</strong> siap digunakan. Pilih tab{" "}
+                  <strong>Products</strong> untuk mengelola tabel produk &amp; varian atau{" "}
+                  <strong>eCommerce</strong> untuk melihat katalog toko.
+                </div>
+              )}
+          </main>
+        </div>
+      </div>
+    </div>
+  );
+}

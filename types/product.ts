@@ -11,7 +11,7 @@ export interface ProductItem {
   nilaiDiskon: number;
   stokItem: number;
   fitur?: string[];
-}
+};
 
 export interface Product {
   idProduct: string;
@@ -25,3 +25,7 @@ export interface Product {
   satuan?: string;
   productItems: ProductItem[];
 }
+
+export type ProductDatabase = {
+  products: Product[];
+};
