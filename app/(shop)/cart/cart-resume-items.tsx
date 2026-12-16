@@ -11,7 +11,8 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button"
 import CartListItem from "./CartListItem";
 import { useRouter } from 'next/navigation';
-import { generateCartId } from '@/actions/generalFunctions';
+import { generateCartId } from '@/lib/functions/generalApp';
+
 
 interface CheckedItem {
   idList: string;

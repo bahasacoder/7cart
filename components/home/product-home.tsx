@@ -10,7 +10,7 @@ import { AnimatePresence, motion } from "framer-motion"
 // Import Redux Toolkit hooks & action
 import { useDispatch } from "react-redux";
 import { addItemToCart } from "@/lib/features/cart/cartSlice"; // Sesuaikan path cartSlice Anda
-import { generateCartId, formatRibuan, formatRupiah } from "@/actions/generalFunctions"
+import { generateCartId, formatRibuan, formatRupiah } from "@/lib/functions/generalApp"
 
 // Import Swiper styles
 import "swiper/css";

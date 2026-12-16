@@ -8,7 +8,7 @@ import { ArrowLeft, Printer, Share2, Loader2 } from "lucide-react"
 import PbcLogo from "@/public/pbc-logo.svg";
 import { useAppSelector } from "@/lib/hooks";
 import { RootState } from "@/lib/store";
-import { formatTanggalWITA } from "@/actions/generalFunctions"
+import { formatTanggalWITA } from "@/lib/functions/generalApp"
 
 interface InvoiceProps {
   invoice?: any;

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { redirect, useRouter } from "next/navigation";
 import { useAppSelector, useAppDispatch } from "@/lib/hooks";
 import { useAmbilListItemCheckout } from "./checkoutFunctions";
-import { generateCartId } from "@/actions/generalFunctions";
+import { generateCartId } from "@/lib/functions/generalApp";
 import YourOrderInfo from "./your-order-info";
 import PaymentMethodSelector from "./payment-methods";
 import { removeItemFromCart, removeCheckedItemsFromCart } from "@/lib/features/cart/cartSlice";

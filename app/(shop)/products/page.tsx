@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { useDispatch } from "react-redux";
 import { addItemToCart } from "@/lib/features/cart/cartSlice";
-import { generateCartId, formatRupiah } from "@/actions/generalFunctions";
+import { generateCartId, formatRupiah } from "@/lib/functions/generalApp";
 import { Tag, ChevronRight, BadgeCheck, ShoppingCart, Check } from "lucide-react";
 import ProductSearchBox from "@/components/ProductSearchBox";
 

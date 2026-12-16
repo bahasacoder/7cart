@@ -38,7 +38,7 @@ import MobileNavigation, {
 } from './mobile-navigation'
 import { cn } from '@/lib/utils'
 import PbcLogo from '@/public/pbc-logo.svg'
-import { formatIDR } from '@/actions/generalFunctions';
+import { formatIDR } from '@/lib/functions/generalApp';
 import { removeItemFromCart, onUpdateQuantity, increaseQuantity, decreaseQuantity, clearCart } from '@/lib/features/cart/cartSlice';
 import { useAppSelector, useAppDispatch } from "@/lib/hooks";
 import { logoutCustomer } from '@/lib/features/customer/customerSlice';

@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import CategoryProductGrid from "@/components/CategoryProductGrid";
-import { Product } from "@/types/product";
+import { Product } from "@/lib/types/product";
 import database from "@/data/database.json";
 
 function AllCategoriesContent() {

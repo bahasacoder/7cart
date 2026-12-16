@@ -8,7 +8,7 @@ import { addItemToCheckout } from '@/lib/features/checkout/checkoutSlice';
 import { removeListItemFromCart, removeItemFromCart, onUpdateQuantity, clearCart } from '@/lib/features/cart/cartSlice';
 
 import CartListItem from "./CartListItem";
-import { generateCartId } from '@/actions/generalFunctions';
+import { generateCartId } from '@/lib/functions/generalApp';
 
 // 1. Definisikan tipe untuk props di Child
 interface CartComponentProps {

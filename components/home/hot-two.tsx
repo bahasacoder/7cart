@@ -5,7 +5,7 @@ import { ShoppingBag, Sparkles, Check } from "lucide-react";
 import Image from "next/image";
 import { useDispatch } from "react-redux";
 import { addItemToCart } from "@/lib/features/cart/cartSlice"; // Sesuaikan path cartSlice Anda
-import { generateCartId, formatRibuan, formatRupiah } from "@/actions/generalFunctions"
+import { generateCartId, formatRibuan, formatRupiah } from "@/lib/functions/generalApp"
 
 export interface ProductItem {
   id: number;

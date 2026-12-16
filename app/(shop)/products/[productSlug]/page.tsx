@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import database from "@/data/database.json"; // Sesuaikan path database.json Anda
-import { Product } from "@/types/product";
+import { Product } from "@/lib/types/product";
 import ProductDetailClient from "./ProductDetailClient";
 
 const allProducts: Product[] = database.products;

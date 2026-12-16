@@ -32,7 +32,7 @@ import {
   increaseQuantity,
   removeItemFromCart,
 } from '@/lib/features/cart/cartSlice'
-import { formatIDR } from '@/actions/generalFunctions'
+import { formatIDR } from '@/lib/functions/generalApp'
 import { cn } from '@/lib/utils'
 
 interface CartItem {

@@ -4,7 +4,7 @@ import React, { useState, useMemo, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import databaseData from "@/data/database.json";
-import type { Product } from "@/types/product";
+import type { Product } from "@/lib/types/product";
 
 const PRODUCTS_DATA: Product[] = (databaseData.products ?? []) as Product[];
 
