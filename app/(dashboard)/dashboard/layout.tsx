@@ -4,6 +4,7 @@ import {
   createContext,
   useContext,
   useState,
+  useEffect,
   type FormEvent,
   type ReactNode,
 } from "react";
@@ -41,12 +42,15 @@ export function useDashboard() {
   return ctx;
 }
 
+const THEME_STORAGE_KEY = "apex-dashboard-dark-mode";
+
 export default function DashboardLayout({
   children,
 }: Readonly<{
   children: ReactNode;
 }>) {
-  const [darkMode, setDarkMode] = useState(false);
+   const [darkMode, setDarkMode] = useState(true);
+  const [mounted, setMounted] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [activeTab, setActiveTab] = useState("Products");
   const [searchQuery, setSearchQuery] = useState("");
@@ -64,6 +68,25 @@ export default function DashboardLayout({
   const targetReady = Boolean(
     token.trim() && owner.trim() && repo.trim() && path.trim(),
   );
+
+  useEffect(() => {
+    const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
+    if (saved !== null) {
+      setDarkMode(saved === "true");
+    }
+    setMounted(true);
+  }, []);
+
+  // 2. Sync class to <html> and save to localStorage whenever darkMode changes
+  useEffect(() => {
+    if (!mounted) return;
+    window.localStorage.setItem(THEME_STORAGE_KEY, String(darkMode));
+    document.documentElement.classList.toggle("dark", darkMode);
+  }, [darkMode, mounted]);
+
+  const handleToggleDarkMode = () => {
+    setDarkMode((prev) => !prev);
+  };
 
   async function handleLoad(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
