@@ -3,6 +3,7 @@ import { createSlice, createSelector, PayloadAction } from "@reduxjs/toolkit";
 export interface InvoiceItem {
   id: string;
   idCustomer: string;
+  idSeller:string;
   invoiceNumber: string;
   invoiceDate: string;
   expireDate: string;
