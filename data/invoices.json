@@ -1,0 +1,69 @@
+[
+  {
+    "id": "inv-001",
+    "idCustomer": "cust-101",
+    "idSeller": "sell-501",
+    "invoiceNumber": "INV/2026/12/001",
+    "invoiceDate": "2026-12-17",
+    "expireDate": "2026-12-24",
+    "customerName": "Budi Santoso",
+    "status": "Paid",
+    "totalAmount": 350000,
+    "items": [
+      {
+        "id": "prod-01",
+        "name": "Minyak Kelapa Asli 1L",
+        "qty": 2,
+        "price": 125000,
+        "subtotal": 250000
+      },
+      {
+        "id": "prod-02",
+        "name": "Madu Hutan Murni 500ml",
+        "qty": 1,
+        "price": 100000,
+        "subtotal": 100000
+      }
+    ]
+  },
+  {
+    "id": "inv-002",
+    "idCustomer": "cust-102",
+    "idSeller": "sell-501",
+    "invoiceNumber": "INV/2026/12/002",
+    "invoiceDate": "2026-12-18",
+    "expireDate": "2026-12-25",
+    "customerName": "Siti Aminah",
+    "status": "Pending",
+    "totalAmount": 450000,
+    "items": [
+      {
+        "id": "prod-03",
+        "name": "Paket Hampers Organik",
+        "qty": 1,
+        "price": 450000,
+        "subtotal": 450000
+      }
+    ]
+  },
+  {
+    "id": "inv-003",
+    "idCustomer": "cust-103",
+    "idSeller": "sell-502",
+    "invoiceNumber": "INV/2026/12/003",
+    "invoiceDate": "2026-12-10",
+    "expireDate": "2026-12-15",
+    "customerName": "CV. Maju Jaya",
+    "status": "Overdue",
+    "totalAmount": 1250000,
+    "items": [
+      {
+        "id": "prod-01",
+        "name": "Minyak Kelapa Asli 1L",
+        "qty": 10,
+        "price": 125000,
+        "subtotal": 1250000
+      }
+    ]
+  }
+]
