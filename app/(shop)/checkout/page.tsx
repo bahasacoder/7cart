@@ -68,6 +68,7 @@ export default function CheckoutPage() {
   // 1. All useState & useRef hooks
   const [isMounted, setIsMounted] = useState(false);
   const [customerId, setCustomerId] = useState("");
+  const [sellerId, setSellerId] = useState("SELLER-01234-56789");
   const [primaryAddress, setPrimaryAddress] = useState<AddressForm>(
     initialPrimaryAddress
   );
@@ -246,6 +247,7 @@ export default function CheckoutPage() {
         id: invoiceNumber,
         invoiceNumber,
         idCustomer: primaryAddress.idCustomer,
+        idSeller : sellerId,
         invoiceDate: invoiceDate.toISOString(),
         expireDate: expireDate.toISOString(),
         items: checkedCheckoutItems,
