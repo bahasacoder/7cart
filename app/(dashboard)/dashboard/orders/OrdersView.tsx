@@ -3,7 +3,7 @@
 import { useMemo, useState, type FormEvent } from "react";
 import ordersData from "@/data/orders.json";
 import { handleGitHubFileRequest } from "@/lib/githubFile";
-import { useDashboard } from "@/app/(dashboard)/dashboard/layout";
+import { useDashboard } from "@/app/(dashboard)/dashboard/DashboardContext";
 
 export type OrderStatus =
   | "Pending"

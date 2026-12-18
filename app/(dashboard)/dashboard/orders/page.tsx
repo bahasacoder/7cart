@@ -1,7 +1,7 @@
 "use client"
 import OrdersView from "./OrdersView"
 
-export default function InvoicesDashboardPage(){
+export default function OrdersDashboardPage(){
 
   return (
     <OrdersView />

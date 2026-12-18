@@ -3,7 +3,13 @@
 import { useMemo, useState } from "react";
 import productsData from "@/data/products.json";
 import type { Product, ProductDatabase, ProductItem } from "@/types/product";
-import { useDashboard } from "@/app/(dashboard)/dashboard/layout"
+import { useDashboard } from "@/app/(dashboard)/dashboard/DashboardContext";
+import sellersData from "@/data/sellers.json";
+import type { Seller } from "../sellers/SellersView";
+
+const ALL_SELLERS: Seller[] = Array.isArray(sellersData)
+  ? (sellersData as Seller[])
+  : [];
 
 function formatRupiah(amount: number): string {
   return new Intl.NumberFormat("id-ID", {
@@ -164,11 +170,22 @@ function ProductCard({ product, onSelectDetail }: ProductCardProps) {
 
 export default function ProductCatalog({
   products: propProducts,
+  selectedSellerId = null,
+  onClearSellerFilter,
+  onEditProduct,
 }: {
   products?: Product[];
+  selectedSellerId?: string | null;
+  onClearSellerFilter?: () => void;
+  onEditProduct?: (product: Product, selectedItem: ProductItem) => void;
 }) {
   const products =
-    propProducts ?? (productsData as Product[]);
+    propProducts ?? (productsData as unknown as Product[]);
+  // const products =
+  //   propProducts ??
+  //   (Array.isArray(productsData)
+  //     ? (productsData as Product[])
+  //     : ((productsData as ProductDatabase).products || []));
 
   const [search, setSearch] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("all");
@@ -179,16 +196,52 @@ export default function ProductCatalog({
   const { searchQuery } = useDashboard();
   const activeSearch = search || searchQuery; // Combines local search + TopHeader global search
 
+// const activeSeller = useMemo(
+//     () => ALL_SELLERS.find((s) => s.idSeller === selectedSellerId) ?? null,
+//     [selectedSellerId],
+//   );
+
+  const activeSeller = useMemo(() => {
+    if (!selectedSellerId || !Array.isArray(sellersData)) return null;
+    return sellersData.find((s) => s.idSeller === selectedSellerId) ?? null;
+  }, [selectedSellerId]);
+
+
+  // Filter products by idSeller first, then by category and search
+  const sellerScopedProducts = useMemo(() => {
+    if (!selectedSellerId) return products;
+    return products.filter(
+      (p) => (p as Product & { idSeller?: string }).idSeller === selectedSellerId,
+    );
+  }, [products, selectedSellerId]);
+
   const categories = useMemo(() => {
     const set = new Set<string>();
-    products.forEach((p) =>
+    sellerScopedProducts.forEach((p) =>
       p.categories.forEach((c) => set.add(c.toLowerCase())),
     );
     return ["all", ...Array.from(set)];
-  }, [products]);
+  }, [sellerScopedProducts]);
+
+  // const filteredProducts = useMemo(() => {
+  //   return sellerScopedProducts.filter((p) => {
+  //     const matchesCategory =
+  //       selectedCategory === "all" ||
+  //       p.categories.some((c) => c.toLowerCase() === selectedCategory);
+  //     const q = search.trim().toLowerCase();
+  //     const matchesSearch =
+  //       !q ||
+  //       p.productName.toLowerCase().includes(q) ||
+  //       p.teaser.toLowerCase().includes(q);
+  //     return matchesCategory && matchesSearch;
+  //   });
+  // }, [sellerScopedProducts, search, selectedCategory]);
 
   const filteredProducts = useMemo(() => {
     return products.filter((p) => {
+      const matchesSeller =
+        !selectedSellerId ||
+        (p as Product & { idSeller?: string }).idSeller === selectedSellerId;
       const matchesCategory =
         selectedCategory === "all" ||
         p.categories.some((c) => c.toLowerCase() === selectedCategory);
@@ -197,10 +250,9 @@ export default function ProductCatalog({
         !q ||
         p.productName.toLowerCase().includes(q) ||
         p.teaser.toLowerCase().includes(q);
-      return matchesCategory && matchesSearch;
+      return matchesSeller && matchesCategory && matchesSearch;
     });
-  }, [products, search, selectedCategory]);
-
+  }, [products, selectedSellerId, search, selectedCategory]);
   return (
     <div className="space-y-6">
       {/* Filter & Search Bar */}
@@ -433,6 +485,30 @@ export default function ProductCatalog({
           </div>
         </div>
       )}
+            {selectedSellerId && (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50/80 px-4 py-2.5 text-xs dark:border-emerald-500/30 dark:bg-emerald-500/10">
+          <div className="flex items-center gap-2">
+            <span className="font-semibold text-emerald-900 dark:text-emerald-200">
+              Menampilkan Produk Toko:{" "}
+              {activeSeller ? activeSeller.storeName : selectedSellerId}
+            </span>
+            <span className="font-mono text-[11px] text-emerald-700 dark:text-emerald-400">
+              ({selectedSellerId})
+            </span>
+          </div>
+
+          {onClearSellerFilter && (
+            <button
+              type="button"
+              onClick={onClearSellerFilter}
+              className="rounded-lg border border-emerald-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-emerald-800 hover:bg-emerald-100 dark:border-emerald-500/40 dark:bg-zinc-900 dark:text-emerald-300"
+            >
+              Tampilkan Semua Toko ✕
+            </button>
+          )}
+        </div>
+      )}
+
     </div>
   );
 }

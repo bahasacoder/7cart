@@ -1,11 +1,12 @@
 "use client";
 
-import { useDashboard } from "./layout";
+import { useDashboard } from "./DashboardContext";
 import ProductTableEditor from "./products/ProductTableEditor";
 import ProductCatalog from "./products/ProductCatalog";
 import OrdersView from "./orders/OrdersView";
 import InvoicesView from "./invoices/InvoicesView"
 import CustomersView from "./customers/CustomersView";
+import SellersView from "./sellers/SellersView";
 
 const KPI_STATS = [
   { label: "Total Revenue", value: "Rp 48.295.000", delta: "+12.5%", positive: true },
@@ -15,14 +16,23 @@ const KPI_STATS = [
 ];
 
 const RECENT_ORDERS = [
-  { id: "#ORD-4821", customer: "Rina Wulandari", amount: "Rp 142.000", status: "Paid" },
+  { id: "#ORD-4821", customer: "Rina Wulandari", aamount: "Rp 142.000", status: "Paid" },
   { id: "#ORD-4820", customer: "Budi Santoso", amount: "Rp 89.500", status: "Pending" },
   { id: "#ORD-4819", customer: "Siti Rahma", amount: "Rp 310.000", status: "Paid" },
   { id: "#ORD-4818", customer: "Andi Pratama", amount: "Rp 64.000", status: "Paid" },
 ];
 
 export default function DashboardPage() {
-  const { activeTab, setActiveTab, products, setProducts, githubConfig } = useDashboard();
+  const {
+  activeTab,
+  setActiveTab,
+  selectedSellerId,
+  setSelectedSellerId,
+  products,
+  setProducts,
+  githubConfig,
+} = useDashboard();
+
 
   switch (activeTab) {
     case "Products":
@@ -35,7 +45,14 @@ export default function DashboardPage() {
       );
 
     case "eCommerce":
-      return <ProductCatalog products={products} />;
+      return (
+        <ProductCatalog
+          products={products}
+          selectedSellerId={selectedSellerId}
+          onClearSellerFilter={() => setSelectedSellerId(null)}
+          onEditProduct={() => setActiveTab("Products")}
+        />
+      )
 
     case "Orders":
       return <OrdersView />;
@@ -45,6 +62,9 @@ export default function DashboardPage() {
 
     case "Customers":
       return <CustomersView />;
+
+    case "Sellers":
+      return <SellersView />;
 
     case "Dashboard":
     default:

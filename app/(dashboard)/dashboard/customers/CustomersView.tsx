@@ -6,7 +6,7 @@ import invoicesData from "@/data/invoices.json";
 import type { Invoice } from "../invoices/InvoicesView";
 import customersData from "@/data/customers.json";
 import { handleGitHubFileRequest } from "@/lib/githubFile";
-import { useDashboard } from "@/app/(dashboard)/dashboard/layout";
+import { useDashboard } from "@/app/(dashboard)/dashboard/DashboardContext";
 
 export type CustomerLevel = "Regular" | "Silver" | "Gold" | "VIP";
 

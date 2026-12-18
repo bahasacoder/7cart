@@ -3,7 +3,7 @@
 import { useMemo, useState, type FormEvent } from "react";
 import invoicesData from "@/data/invoices.json";
 import { handleGitHubFileRequest } from "@/lib/githubFile";
-import { useDashboard } from "@/app/(dashboard)/dashboard/layout";
+import { useDashboard } from "@/app/(dashboard)/dashboard/DashboardContext";
 import EditInvoiceDialog from "./EditInvoiceDialog";
 
 export type InvoiceStatus = "Paid" | "Pending" | "Overdue";

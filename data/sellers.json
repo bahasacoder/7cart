@@ -1,1 +1,113 @@
-//
+[
+  {
+    "id": "usr-sell-01",
+    "idSeller": "sell-501",
+    "storeName": "Polos Bening Frozen Food",
+    "storeSlug": "polos-bening-frozen-food",
+    "ownerName": "Aigars S.",
+    "avatar": "https://dicebear.com",
+    "banner": "https://iili.io",
+    "tagline": "Supplier Patty Burger Ayam & Olahan Daging Beku Higienis",
+    "email": "polosbening.bone@example.com",
+    "phone": "+62 812-4190-5501",
+    "whatsapp": "6281241905501",
+    "address": "Jl. Poros Bone - Sinjai, Kel. Tanete",
+    "district": "Kec. Cina",
+    "city": "Kab. Bone",
+    "province": "Sulawesi Selatan",
+    "postalCode": "92782",
+    "status": "Active",
+    "verified": true,
+    "tier": "Official Store",
+    "rating": 4.9,
+    "totalReviews": 148,
+    "totalProducts": 12,
+    "totalOrders": 532,
+    "joinedDate": "2025-04-12",
+    "operationalHours": {
+      "open": "08:00",
+      "close": "21:00",
+      "timezone": "WITA",
+      "isOpen": true
+    },
+    "bankAccount": {
+      "bankName": "BRI",
+      "accountNumber": "011201048291503",
+      "accountHolder": "Polos Bening Frozen"
+    }
+  },
+  {
+    "id": "usr-sell-02",
+    "idSeller": "sell-502",
+    "storeName": "Sumber Organik Sulawesi",
+    "storeSlug": "sumber-organik-sulawesi",
+    "ownerName": "Hendra Wijaya",
+    "avatar": "https://dicebear.com",
+    "banner": "https://iili.io",
+    "tagline": "Minyak Kelapa Murni, Madu Hutan & Hasil Bumi Lokal",
+    "email": "sumberorganik.sulsel@example.com",
+    "phone": "+62 852-9940-1122",
+    "whatsapp": "6285299401122",
+    "address": "Jl. Jenderal Sudirman No. 88, Watampone",
+    "district": "Kec. Tanete Riattang",
+    "city": "Kab. Bone",
+    "province": "Sulawesi Selatan",
+    "postalCode": "92711",
+    "status": "Active",
+    "verified": true,
+    "tier": "Verified Seller",
+    "rating": 4.8,
+    "totalReviews": 94,
+    "totalProducts": 18,
+    "totalOrders": 310,
+    "joinedDate": "2025-07-03",
+    "operationalHours": {
+      "open": "08:30",
+      "close": "20:00",
+      "timezone": "WITA",
+      "isOpen": true
+    },
+    "bankAccount": {
+      "bankName": "BCA",
+      "accountNumber": "7890451290",
+      "accountHolder": "Hendra Wijaya"
+    }
+  },
+  {
+    "id": "usr-sell-03",
+    "idSeller": "sell-503",
+    "storeName": "Dapur Krispi Sibulue",
+    "storeSlug": "dapur-krispi-sibulue",
+    "ownerName": "Nurul Hidayah",
+    "avatar": "https://dicebear.com",
+    "banner": "https://iili.io",
+    "tagline": "Aneka Nugget, Sosis & Camilan Beku Siap Goreng",
+    "email": "dapurkrispi.sibulue@example.com",
+    "phone": "+62 823-4481-9023",
+    "whatsapp": "6282344819023",
+    "address": "Jl. Merdeka No. 21, Kel. Maroanging",
+    "district": "Kec. Sibulue",
+    "city": "Kab. Bone",
+    "province": "Sulawesi Selatan",
+    "postalCode": "92781",
+    "status": "Pending",
+    "verified": false,
+    "tier": "Regular",
+    "rating": 4.6,
+    "totalReviews": 27,
+    "totalProducts": 7,
+    "totalOrders": 64,
+    "joinedDate": "2026-11-19",
+    "operationalHours": {
+      "open": "09:00",
+      "close": "19:00",
+      "timezone": "WITA",
+      "isOpen": true
+    },
+    "bankAccount": {
+      "bankName": "Mandiri",
+      "accountNumber": "1520019283746",
+      "accountHolder": "Nurul Hidayah"
+    }
+  }
+]

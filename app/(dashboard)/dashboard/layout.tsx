@@ -1,46 +1,19 @@
 "use client";
 
 import {
-  createContext,
-  useContext,
   useState,
   useEffect,
   type FormEvent,
   type ReactNode,
 } from "react";
+import { createContext, useContext, type Dispatch, type SetStateAction } from "react";
 import "./dashboard.css";
 import SidebarContent, { NAV_GROUPS } from "./SidebarContent";
 import TopHeader from "./TopHeader";
-import { handleGitHubFileRequest } from "@/lib/githubFile";
+import { useDashboard } from "./DashboardContext";
+import { DashboardContext } from "./DashboardContext";
 import type { Product } from "@/types/product";
-
-type DashboardContextValue = {
-  activeTab: string;
-  setActiveTab: (tab: string) => void;
-  searchQuery: string;
-  setSearchQuery: (q: string) => void;
-  products: Product[] | undefined;
-  setProducts: (products: Product[]) => void;
-  githubConfig: {
-    token: string;
-    owner: string;
-    repo: string;
-    path: string;
-    branch: string;
-  };
-  notice: string;
-  setNotice: (msg: string) => void;
-};
-
-const DashboardContext = createContext<DashboardContextValue | null>(null);
-
-export function useDashboard() {
-  const ctx = useContext(DashboardContext);
-  if (!ctx) {
-    throw new Error("useDashboard must be used inside DashboardLayout");
-  }
-  return ctx;
-}
+import { handleGitHubFileRequest } from "@/lib/githubFile";
 
 const THEME_STORAGE_KEY = "apex-dashboard-dark-mode";
 const TAB_STORAGE_KEY = "apex-dashboard-active-tab";
@@ -50,12 +23,12 @@ export default function DashboardLayout({
 }: Readonly<{
   children: ReactNode;
 }>) {
-   const [darkMode, setDarkMode] = useState(true);
+  const [darkMode, setDarkMode] = useState(true);
   const [mounted, setMounted] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-  // const [activeTab, setActiveTab] = useState("Products");
   const [activeTab, setActiveTabState] = useState("Products");
   const [searchQuery, setSearchQuery] = useState("");
+  const [selectedSellerId, setSelectedSellerId] = useState<string | null>(null);
 
   // GitHub JSON states
   const [token, setToken] = useState("");
@@ -71,7 +44,7 @@ export default function DashboardLayout({
     token.trim() && owner.trim() && repo.trim() && path.trim(),
   );
 
-   // 1. Restore saved darkMode and activeTab after mount
+  // Restore saved darkMode and activeTab after mount
   useEffect(() => {
     const savedTheme = window.localStorage.getItem(THEME_STORAGE_KEY);
     if (savedTheme !== null) {
@@ -86,33 +59,17 @@ export default function DashboardLayout({
     setMounted(true);
   }, []);
 
-  // 2. Sync darkMode to <html> and localStorage
+  // Sync darkMode to <html> and localStorage
   useEffect(() => {
     if (!mounted) return;
     window.localStorage.setItem(THEME_STORAGE_KEY, String(darkMode));
     document.documentElement.classList.toggle("dark", darkMode);
   }, [darkMode, mounted]);
 
-   // 3. Wrapper that updates state AND persists to localStorage
   const setActiveTab = (tab: string) => {
     setActiveTabState(tab);
     window.localStorage.setItem(TAB_STORAGE_KEY, tab);
   };
-
-  useEffect(() => {
-    const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
-    if (saved !== null) {
-      setDarkMode(saved === "true");
-    }
-    setMounted(true);
-  }, []);
-
-  // 2. Sync class to <html> and save to localStorage whenever darkMode changes
-  useEffect(() => {
-    if (!mounted) return;
-    window.localStorage.setItem(THEME_STORAGE_KEY, String(darkMode));
-    document.documentElement.classList.toggle("dark", darkMode);
-  }, [darkMode, mounted]);
 
   const handleToggleDarkMode = () => {
     setDarkMode((prev) => !prev);
@@ -148,7 +105,7 @@ export default function DashboardLayout({
     activeTab,
     onSelectTab: setActiveTab,
     darkMode,
-    onToggleDarkMode: () => setDarkMode((prev) => !prev),
+    onToggleDarkMode: handleToggleDarkMode,
     token,
     setToken,
     owner,
@@ -169,6 +126,8 @@ export default function DashboardLayout({
       value={{
         activeTab,
         setActiveTab,
+        selectedSellerId,
+        setSelectedSellerId,
         searchQuery,
         setSearchQuery,
         products,
@@ -209,7 +168,7 @@ export default function DashboardLayout({
           <div className="flex min-w-0 flex-1 flex-col">
             <TopHeader
               darkMode={darkMode}
-              onToggleDarkMode={() => setDarkMode((prev) => !prev)}
+              onToggleDarkMode={handleToggleDarkMode}
               onOpenMobile={() => setMobileOpen(true)}
               searchQuery={searchQuery}
               onSearchChange={setSearchQuery}
