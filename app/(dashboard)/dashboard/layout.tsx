@@ -43,6 +43,7 @@ export function useDashboard() {
 }
 
 const THEME_STORAGE_KEY = "apex-dashboard-dark-mode";
+const TAB_STORAGE_KEY = "apex-dashboard-active-tab";
 
 export default function DashboardLayout({
   children,
@@ -52,7 +53,8 @@ export default function DashboardLayout({
    const [darkMode, setDarkMode] = useState(true);
   const [mounted, setMounted] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [activeTab, setActiveTab] = useState("Products");
+  // const [activeTab, setActiveTab] = useState("Products");
+  const [activeTab, setActiveTabState] = useState("Products");
   const [searchQuery, setSearchQuery] = useState("");
 
   // GitHub JSON states
@@ -68,6 +70,34 @@ export default function DashboardLayout({
   const targetReady = Boolean(
     token.trim() && owner.trim() && repo.trim() && path.trim(),
   );
+
+   // 1. Restore saved darkMode and activeTab after mount
+  useEffect(() => {
+    const savedTheme = window.localStorage.getItem(THEME_STORAGE_KEY);
+    if (savedTheme !== null) {
+      setDarkMode(savedTheme === "true");
+    }
+
+    const savedTab = window.localStorage.getItem(TAB_STORAGE_KEY);
+    if (savedTab) {
+      setActiveTabState(savedTab);
+    }
+
+    setMounted(true);
+  }, []);
+
+  // 2. Sync darkMode to <html> and localStorage
+  useEffect(() => {
+    if (!mounted) return;
+    window.localStorage.setItem(THEME_STORAGE_KEY, String(darkMode));
+    document.documentElement.classList.toggle("dark", darkMode);
+  }, [darkMode, mounted]);
+
+   // 3. Wrapper that updates state AND persists to localStorage
+  const setActiveTab = (tab: string) => {
+    setActiveTabState(tab);
+    window.localStorage.setItem(TAB_STORAGE_KEY, tab);
+  };
 
   useEffect(() => {
     const saved = window.localStorage.getItem(THEME_STORAGE_KEY);

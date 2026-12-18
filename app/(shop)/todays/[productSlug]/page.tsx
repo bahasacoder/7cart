@@ -1,10 +1,10 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
-import database from "@/data/database.json"; // Sesuaikan path database.json Anda
+import productsData from "@/data/products.json";
 import { Product } from "@/types/product";
 import ProductDetailClient from "./ProductDetailClient";
 
-const allProducts: Product[] = database.products;
+const allProducts: Product[] = productsData;
 
 // WAJIB di Server Component saat memakai output: "export"
 export async function generateStaticParams() {

@@ -3,14 +3,14 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import CategoryProductGrid from "@/components/CategoryProductGrid";
 import { Product } from "@/types/product";
-import database from "@/data/database.json";
+import productsData from "@/data/products.json";
 
 interface CategoryPageProps {
   params: Promise<{ slug: string }>;
 }
 
 export async function generateStaticParams() {
-  const products = database.products as Product[];
+  const products = productsData as Product[];
   const allCategories = new Set<string>();
 
   products.forEach((product) => {
@@ -33,7 +33,7 @@ async function CategoryContent({
   const { slug } = await params;
   const decodedSlug = decodeURIComponent(slug).toLowerCase().trim();
 
-  const allProducts = database.products as Product[];
+  const allProducts = productsData as Product[];
 
   const filteredProducts = allProducts.filter((product) =>
     product.categories.some(

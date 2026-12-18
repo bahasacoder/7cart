@@ -3,10 +3,10 @@
 import React, { useState, useMemo, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import databaseData from "@/data/database.json";
+import productsData from "@/data/products.json";
 import type { Product } from "@/types/product";
 
-const PRODUCTS_DATA: Product[] = (databaseData.products ?? []) as Product[];
+const PRODUCTS_DATA: Product[] = productsData as Product[];
 
 const formatRupiah = (angka: number) =>
   new Intl.NumberFormat("id-ID", {

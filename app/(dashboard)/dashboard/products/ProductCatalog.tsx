@@ -1,8 +1,9 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import database from "@/data/database.json";
+import productsData from "@/data/products.json";
 import type { Product, ProductDatabase, ProductItem } from "@/types/product";
+import { useDashboard } from "@/app/(dashboard)/dashboard/layout"
 
 function formatRupiah(amount: number): string {
   return new Intl.NumberFormat("id-ID", {
@@ -167,7 +168,7 @@ export default function ProductCatalog({
   products?: Product[];
 }) {
   const products =
-    propProducts ?? ((database as ProductDatabase).products || []);
+    propProducts ?? (productsData as Product[]);
 
   const [search, setSearch] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("all");
@@ -175,6 +176,8 @@ export default function ProductCatalog({
     product: Product;
     item: ProductItem;
   } | null>(null);
+  const { searchQuery } = useDashboard();
+  const activeSearch = search || searchQuery; // Combines local search + TopHeader global search
 
   const categories = useMemo(() => {
     const set = new Set<string>();

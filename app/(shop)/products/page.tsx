@@ -7,7 +7,7 @@ import { generateCartId, formatRupiah } from "@/lib/functions/generalApp";
 import { Tag, ChevronRight, BadgeCheck, ShoppingCart, Check } from "lucide-react";
 import ProductSearchBox from "@/components/ProductSearchBox";
 
-import databaseData from "@/data/database.json";
+import productsData from "@/data/products.json";
 
 export interface ProductVariantItem {
   idItem: string;
@@ -66,7 +66,7 @@ function shuffleArray<T>(array: T[]): T[] {
 }
 
 export default function ProductGridShop({
-  products = (databaseData as { products: ProductData[] }).products,
+  products = productsData as unknown as ProductData[],
   onSelectProduct,
 }: ProductGridProps) {
   const dispatch = useDispatch();

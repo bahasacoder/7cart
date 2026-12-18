@@ -3,6 +3,9 @@
 import { useDashboard } from "./layout";
 import ProductTableEditor from "./products/ProductTableEditor";
 import ProductCatalog from "./products/ProductCatalog";
+import OrdersView from "./orders/OrdersView";
+import InvoicesView from "./invoices/InvoicesView"
+import CustomersView from "./customers/CustomersView";
 
 const KPI_STATS = [
   { label: "Total Revenue", value: "Rp 48.295.000", delta: "+12.5%", positive: true },
@@ -35,43 +38,13 @@ export default function DashboardPage() {
       return <ProductCatalog products={products} />;
 
     case "Orders":
-      return (
-        <div className="space-y-4">
-          <div>
-            <h1 className="text-xl font-bold tracking-tight">Orders (12)</h1>
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">
-              Daftar pesanan pelanggan terbaru.
-            </p>
-          </div>
+      return <OrdersView />;
 
-          <div className="divide-y divide-zinc-200 rounded-2xl border border-zinc-200 bg-white px-5 dark:divide-zinc-800 dark:border-zinc-800 dark:bg-zinc-900">
-            {RECENT_ORDERS.map((order) => (
-              <div key={order.id} className="flex items-center justify-between py-4 text-xs">
-                <div>
-                  <p className="font-semibold text-zinc-900 dark:text-zinc-100">
-                    {order.customer}
-                  </p>
-                  <p className="font-mono text-[11px] text-zinc-500">{order.id}</p>
-                </div>
-                <div className="text-right">
-                  <p className="font-semibold text-zinc-900 dark:text-zinc-100">
-                    {order.amount}
-                  </p>
-                  <span
-                    className={`mt-0.5 inline-block rounded-full px-2 py-0.5 text-[10px] font-semibold ${
-                      order.status === "Paid"
-                        ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
-                        : "bg-amber-500/10 text-amber-600 dark:text-amber-400"
-                    }`}
-                  >
-                    {order.status}
-                  </span>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      );
+    case "Invoices":
+      return <InvoicesView />;
+
+    case "Customers":
+      return <CustomersView />;
 
     case "Dashboard":
     default:

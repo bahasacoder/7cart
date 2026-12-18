@@ -1,0 +1,158 @@
+[
+    {
+      "idOrder": "ORD-20261217-001",
+      "orderNumber": "#ORD-4821",
+      "invoiceId": "inv-001",
+      "orderDate": "2026-12-17T08:30:00+08:00",
+      "status": "Completed",
+      "paymentStatus": "Paid",
+      "paymentMethod": "QRIS",
+      "customer": {
+        "idCustomer": "cust-101",
+        "name": "Rina Wulandari",
+        "phone": "+62 812-4410-8821",
+        "address": "Jl. Ahmad Yani No. 14, Watampone, Kab. Bone, Sulawesi Selatan"
+      },
+      "idSeller": "sell-501",
+      "shipping": {
+        "idDriver": "drv-01",
+        "driverName": "Muh. Irfan",
+        "driverPhone": "+62 853-4112-7701",
+        "courier": "Kurir Instan Lokal",
+        "trackingNumber": "BONE-EXP-99102",
+        "shippingCost": 10000,
+        "condition": {
+          "deliveryState": "Delivered",
+          "packageCondition": "Frozen Solid (Cold Box)",
+          "temperatureStatus": "Optimal (-18°C)",
+          "deliveredAt": "2026-12-17T09:15:00+08:00"
+        },
+        "notes": "Titip di pos satpam jika rumah kosong"
+      },
+      "items": [
+        {
+          "idProduct": "PROD-ce39fc2f-c409-46e7-b548-803e3db09270",
+          "idItem": "ITEM-b6a8e27d",
+          "productName": "Burger Ayam Panggang",
+          "namaItem": "isi 12",
+          "image": "https://iili.io",
+          "qty": 2,
+          "hargaItem": 25000,
+          "hargaDiskon": 2500,
+          "finalPrice": 22500,
+          "subtotal": 45000
+        }
+      ],
+      "subtotalAmount": 45000,
+      "discountTotal": 5000,
+      "grandTotal": 55000
+    },
+    {
+      "idOrder": "ORD-20261217-002",
+      "orderNumber": "#ORD-4822",
+      "invoiceId": "inv-002",
+      "orderDate": "2026-12-17T11:15:00+08:00",
+      "status": "Shipped",
+      "paymentStatus": "Paid",
+      "paymentMethod": "Transfer Bank BRI",
+      "customer": {
+        "idCustomer": "cust-102",
+        "name": "Budi Santoso",
+        "phone": "+62 852-9918-3201",
+        "address": "Jl. Poros Bone - Sinjai, Kec. Sibulue, Kab. Bone, Sulawesi Selatan"
+      },
+      "idSeller": "sell-501",
+      "shipping": {
+        "idDriver": "drv-02",
+        "driverName": "Arman Jaya",
+        "driverPhone": "+62 823-9801-4410",
+        "courier": "Kurir Toko (Cold Box)",
+        "trackingNumber": "BONE-EXP-99108",
+        "shippingCost": 5000,
+        "condition": {
+          "deliveryState": "In Transit",
+          "packageCondition": "Sealed & Insulated",
+          "temperatureStatus": "Chilled / Ice Gel Active",
+          "deliveredAt": null
+        },
+        "notes": "Pastikan kondisi tetap beku"
+      },
+      "items": [
+        {
+          "idProduct": "PROD-ce39fc2f-c409-46e7-b548-803e3db09270",
+          "idItem": "ITEM-aa3a27f3",
+          "productName": "Burger Ayam Panggang",
+          "namaItem": "isi 6",
+          "image": "https://iili.io",
+          "qty": 3,
+          "hargaItem": 15000,
+          "hargaDiskon": 0,
+          "finalPrice": 15000,
+          "subtotal": 45000
+        },
+        {
+          "idProduct": "PROD-ce39fc2f-c409-46e7-b548-803e3db09270",
+          "idItem": "ITEM-8c21722a",
+          "productName": "Burger Ayam Panggang",
+          "namaItem": "isi 4",
+          "image": "https://iili.io",
+          "qty": 2,
+          "hargaItem": 10000,
+          "hargaDiskon": 0,
+          "finalPrice": 10000,
+          "subtotal": 20000
+        }
+      ],
+      "subtotalAmount": 65000,
+      "discountTotal": 0,
+      "grandTotal": 70000
+    },
+    {
+      "idOrder": "ORD-20261217-003",
+      "orderNumber": "#ORD-4823",
+      "invoiceId": null,
+      "orderDate": "2026-12-17T14:45:00+08:00",
+      "status": "Pending",
+      "paymentStatus": "Unpaid",
+      "paymentMethod": "COD (Bayar di Tempat)",
+      "customer": {
+        "idCustomer": "cust-103",
+        "name": "Siti Aminah",
+        "phone": "+62 821-7765-1109",
+        "address": "Kel. Maroanging, Kec. Sibulue, Kab. Bone, Sulawesi Selatan"
+      },
+      "idSeller": "sell-501",
+      "shipping": {
+        "idDriver": null,
+        "driverName": null,
+        "driverPhone": null,
+        "courier": "Ambil di Toko (Pickup)",
+        "trackingNumber": null,
+        "shippingCost": 0,
+        "condition": {
+          "deliveryState": "Awaiting Pickup",
+          "packageCondition": "Stored in Freezer",
+          "temperatureStatus": "Optimal (-18°C)",
+          "deliveredAt": null
+        },
+        "notes": "Diambil jam 17.00 WITA"
+      },
+      "items": [
+        {
+          "idProduct": "PROD-ce39fc2f-c409-46e7-b548-803e3db09270",
+          "idItem": "ITEM-14f34066-",
+          "productName": "Burger Ayam Panggang",
+          "namaItem": "isi 10",
+          "image": "https://iili.io",
+          "qty": 2,
+          "hargaItem": 20000,
+          "hargaDiskon": 0,
+          "finalPrice": 20000,
+          "subtotal": 40000
+        }
+      ],
+      "subtotalAmount": 40000,
+      "discountTotal": 0,
+      "grandTotal": 40000
+    }
+  ]

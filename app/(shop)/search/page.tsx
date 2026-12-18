@@ -3,7 +3,6 @@
 import React, { useState, useEffect, useMemo, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import Link from "next/link";
-import databaseData from "@/data/database.json";
 import { PRODUCTS_DATA, Product } from "./products";
 // const PRODUCTS_DATA: Product[] = (databaseData.products ?? []) as Product[];
 

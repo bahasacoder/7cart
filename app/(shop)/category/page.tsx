@@ -2,10 +2,10 @@ import { Suspense } from "react";
 import Link from "next/link";
 import CategoryProductGrid from "@/components/CategoryProductGrid";
 import { Product } from "@/types/product";
-import database from "@/data/database.json";
+import productsData from "@/data/products.json";
 
 function AllCategoriesContent() {
-  const allProducts = database.products as Product[];
+  const allProducts = productsData as Product[];
 
   const uniqueCategories = Array.from(
     new Set(
