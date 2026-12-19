@@ -5,7 +5,7 @@ import React, { useState } from "react";
 import { useDispatch } from "react-redux";
 // Adjust these import paths to match your project structure
 import { addItemToCart } from "@/lib/features/cart/cartSlice";
-import type { useAppDispatch } from "@/lib/hooks";
+import { useAppSelector, useAppDispatch } from '@/lib/hooks';
 
 interface Product {
   id: number;
@@ -121,7 +121,7 @@ const formatRupiah = (angka: number) => {
 };
 
 export default function ProductCatalogPage() {
-  const dispatch = useDispatch<useAppDispatch>();
+  const dispatch = useAppDispatch();
   const [wishlist, setWishlist] = useState<number[]>([]);
   const [copiedId, setCopiedId] = useState<number | null>(null);
   const [addedId, setAddedId] = useState<number | null>(null);
