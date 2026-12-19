@@ -19,15 +19,15 @@ interface Product {
 const products: Product[] = [
   {
     id: 1,
-    name: "Headphone Nirkabel ANC Pro Studio",
-    category: "Audio",
-    price: 1850000,
-    originalPrice: 2400000,
+    name: "Ayam Kampung 1.2 Kg",
+    category: "ayam, aka",
+    price: 65000,
+    originalPrice: 80000,
     rating: 4.9,
     reviews: 342,
     badge: "Terlaris",
     colors: ["#18181b", "#e4e4e7", "#2563eb"],
-    image: "https://unsplash.com",
+    image: "https://res.cloudinary.com/dv31qjkfz/image/upload/v1797656321/IMG20261219095247.jpg",
     isFeatured: true,
   },
   {
@@ -88,11 +88,33 @@ const formatRupiah = (angka: number) => {
 
 export default function ProductCatalogPage() {
   const [wishlist, setWishlist] = useState<number[]>([]);
+  const [copiedId, setCopiedId] = useState<number | null>(null);
 
   const toggleWishlist = (id: number) => {
     setWishlist((prev) =>
       prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
     );
+  };
+
+  const handleShare = async (product: Product) => {
+    const shareUrl = `${window.location.origin}${window.location.pathname}#product-${product.id}`;
+    const shareData = {
+      title: product.name,
+      text: `Lihat ${product.name} hanya ${formatRupiah(product.price)}!`,
+      url: shareUrl,
+    };
+
+    if (navigator.share) {
+      try {
+        await navigator.share(shareData);
+      } catch (err) {
+        // User cancelled share
+      }
+    } else {
+      await navigator.clipboard.writeText(shareUrl);
+      setCopiedId(product.id);
+      setTimeout(() => setCopiedId(null), 2000);
+    }
   };
 
   return (
@@ -117,12 +139,14 @@ export default function ProductCatalogPage() {
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {products.map((product) => {
             const isWishlisted = wishlist.includes(product.id);
+            const isCopied = copiedId === product.id;
 
             // VARIASI 1: KARTU BENTO UNGGULAN (Span 2 Kolom & 2 Baris di Desktop)
             if (product.isFeatured) {
               return (
                 <article
                   key={product.id}
+                  id={`product-${product.id}`}
                   className="group relative flex flex-col justify-between overflow-hidden rounded-3xl bg-zinc-900 p-6 text-white shadow-sm transition-all duration-300 hover:shadow-xl sm:col-span-2 lg:row-span-2"
                 >
                   {/* Gambar Background dengan Overlay */}
@@ -138,15 +162,48 @@ export default function ProductCatalogPage() {
                     <span className="rounded-full bg-blue-600 px-3.5 py-1 text-xs font-semibold tracking-wide text-white">
                       {product.badge} • Pilihan Editor
                     </span>
-                    <button
-                      onClick={() => toggleWishlist(product.id)}
-                      aria-label="Simpan ke wishlist"
-                      className="flex h-10 w-10 items-center justify-center rounded-full bg-white/15 backdrop-blur-md transition hover:bg-white/30"
-                    >
-                      <span className="text-lg">
-                        {isWishlisted ? "❤️" : "🤍"}
-                      </span>
-                    </button>
+
+                    <div className="flex items-center gap-2">
+                      {/* Tombol Share */}
+                      <button
+                        onClick={() => handleShare(product)}
+                        aria-label="Bagikan produk"
+                        title="Bagikan produk"
+                        className="flex h-10 items-center justify-center gap-1.5 rounded-full bg-white/15 px-3 text-white backdrop-blur-md transition hover:bg-white/30"
+                      >
+                        {isCopied ? (
+                          <span className="text-xs font-medium text-emerald-300">
+                            Tersalin!
+                          </span>
+                        ) : (
+                          <svg
+                            xmlns="http://w3.org"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            strokeWidth={2}
+                            stroke="currentColor"
+                            className="h-4 w-4"
+                          >
+                            <path
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              d="M7.217 10.907a2.25 2.25 0 1 0 0 2.186m0-2.186c.18.324.283.696.283 1.093s-.103.77-.283 1.093m0-2.186 9.566-5.314m-9.566 7.5 9.566 5.314m0 0a2.25 2.25 0 1 0 3.935 2.186 2.25 2.25 0 0 0-3.935-2.186Zm0-12.814a2.25 2.25 0 1 0 3.933-2.185 2.25 2.25 0 0 0-3.933 2.185Z"
+                            />
+                          </svg>
+                        )}
+                      </button>
+
+                      {/* Tombol Wishlist */}
+                      <button
+                        onClick={() => toggleWishlist(product.id)}
+                        aria-label="Simpan ke wishlist"
+                        className="flex h-10 w-10 items-center justify-center rounded-full bg-white/15 backdrop-blur-md transition hover:bg-white/30"
+                      >
+                        <span className="text-lg">
+                          {isWishlisted ? "❤️" : "🤍"}
+                        </span>
+                      </button>
+                    </div>
                   </div>
 
                   {/* Bagian Bawah Kartu Bento */}
@@ -183,6 +240,7 @@ export default function ProductCatalogPage() {
             return (
               <article
                 key={product.id}
+                id={`product-${product.id}`}
                 className="group flex flex-col justify-between overflow-hidden rounded-3xl border border-zinc-200/80 bg-white p-3.5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg"
               >
                 <div>
@@ -201,16 +259,46 @@ export default function ProductCatalogPage() {
                       </span>
                     )}
 
-                    {/* Tombol Wishlist */}
-                    <button
-                      onClick={() => toggleWishlist(product.id)}
-                      aria-label="Simpan ke wishlist"
-                      className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-white/90 shadow-sm backdrop-blur-sm transition hover:scale-110"
-                    >
-                      <span className="text-sm">
-                        {isWishlisted ? "❤️" : "🤍"}
-                      </span>
-                    </button>
+                                        {/* Tombol Aksi Kanan Atas (Share + Wishlist) */}
+                    <div className="absolute right-3 top-3 flex flex-col gap-2">
+                      <button
+                        onClick={() => toggleWishlist(product.id)}
+                        aria-label="Simpan ke wishlist"
+                        className="flex h-9 w-9 items-center justify-center rounded-full bg-white/90 shadow-sm backdrop-blur-sm transition hover:scale-110"
+                      >
+                        <span className="text-sm">
+                          {isWishlisted ? "❤️" : "🤍"}
+                        </span>
+                      </button>
+
+                      <button
+                        onClick={() => handleShare(product)}
+                        aria-label="Bagikan produk"
+                        title="Bagikan produk"
+                        className="flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-zinc-700 shadow-sm backdrop-blur-sm transition hover:scale-110 hover:text-blue-600"
+                      >
+                        {isCopied ? (
+                          <span className="text-xs font-bold text-emerald-600">
+                            ✓
+                          </span>
+                        ) : (
+                          <svg
+                            xmlns="http://w3.org"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            strokeWidth={2}
+                            stroke="currentColor"
+                            className="h-4 w-4"
+                          >
+                            <path
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              d="M7.217 10.907a2.25 2.25 0 1 0 0 2.186m0-2.186c.18.324.283.696.283 1.093s-.103.77-.283 1.093m0-2.186 9.566-5.314m-9.566 7.5 9.566 5.314m0 0a2.25 2.25 0 1 0 3.935 2.186 2.25 2.25 0 0 0-3.935-2.186Zm0-12.814a2.25 2.25 0 1 0 3.933-2.185 2.25 2.25 0 0 0-3.933 2.185Z"
+                            />
+                          </svg>
+                        )}
+                      </button>
+                    </div>
                   </div>
 
                   {/* Detail Produk */}
@@ -241,7 +329,7 @@ export default function ProductCatalogPage() {
                   </div>
                 </div>
 
-                 {/* Harga & Tombol Aksi */}
+                {/* Harga & Tombol Aksi */}
                 <div className="mt-4 flex items-end justify-between border-t border-zinc-100 px-1 pt-3">
                   <div>
                     {product.originalPrice ? (
@@ -309,3 +397,4 @@ export default function ProductCatalogPage() {
     </main>
   );
 }
+
