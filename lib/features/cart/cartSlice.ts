@@ -5,6 +5,7 @@ import { setInvoices } from '../../features/invoice/invoiceSlice';
 
 interface Product {
   id: number;
+  idSeller?: string;
   name?: string;
   price?: number;
   [key: string]: unknown;
