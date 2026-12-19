@@ -1,13 +1,23 @@
+
 "use client";
 
 import React, { useState } from "react";
+import { useDispatch } from "react-redux";
+// Adjust these import paths to match your project structure
+import { addItemToCart } from "@/lib/features/cart/cartSlice";
+import type { useAppDispatch } from "@/lib/hooks";
 
 interface Product {
   id: number;
+  idProduct?: string;
+  idSeller?: string;
+  idItem?: string;
+  namaItem?: string;
   name: string;
   category: string;
   price: number;
   originalPrice?: number;
+  nilaiDiskon?: number;
   rating: number;
   reviews: number;
   badge?: string;
@@ -19,23 +29,34 @@ interface Product {
 const products: Product[] = [
   {
     id: 1,
+    idProduct: "prod-1",
+    idSeller: "seller-default",
+    idItem: "item-1",
+    namaItem: "1.2 Kg",
     name: "Ayam Kampung 1.2 Kg",
     category: "ayam, aka",
     price: 65000,
     originalPrice: 80000,
+    nilaiDiskon: 15000,
     rating: 4.9,
     reviews: 342,
     badge: "Terlaris",
     colors: ["#18181b", "#e4e4e7", "#2563eb"],
-    image: "https://res.cloudinary.com/dv31qjkfz/image/upload/v1797656321/IMG20261219095247.jpg",
+    image:
+      "https://cloudinary.com",
     isFeatured: true,
   },
   {
     id: 2,
+    idProduct: "prod-2",
+    idSeller: "seller-default",
+    idItem: "item-2",
+    namaItem: "Titanium",
     name: "Smartwatch Sport Titanium Series 5",
     category: "Wearable",
     price: 1299000,
     originalPrice: 1599000,
+    nilaiDiskon: 300000,
     rating: 4.8,
     reviews: 128,
     badge: "-19%",
@@ -45,6 +66,10 @@ const products: Product[] = [
   },
   {
     id: 3,
+    idProduct: "prod-3",
+    idSeller: "seller-default",
+    idItem: "item-3",
+    namaItem: "Standard",
     name: "Kamera Mirrorless Retro X100",
     category: "Fotografi",
     price: 8500000,
@@ -56,10 +81,15 @@ const products: Product[] = [
   },
   {
     id: 4,
+    idProduct: "prod-4",
+    idSeller: "seller-default",
+    idItem: "item-4",
+    namaItem: "Default",
     name: "Sepatu Lari Ultralight CloudRun",
     category: "Olahraga",
     price: 749000,
     originalPrice: 999000,
+    nilaiDiskon: 250000,
     rating: 4.7,
     reviews: 215,
     badge: "-25%",
@@ -68,6 +98,10 @@ const products: Product[] = [
   },
   {
     id: 5,
+    idProduct: "prod-5",
+    idSeller: "seller-default",
+    idItem: "item-5",
+    namaItem: "Classic",
     name: "Kacamata Hitam Polarized Classic",
     category: "Aksesori",
     price: 320000,
@@ -87,8 +121,10 @@ const formatRupiah = (angka: number) => {
 };
 
 export default function ProductCatalogPage() {
+  const dispatch = useDispatch<AppDispatch>();
   const [wishlist, setWishlist] = useState<number[]>([]);
   const [copiedId, setCopiedId] = useState<number | null>(null);
+  const [addedId, setAddedId] = useState<number | null>(null);
 
   const toggleWishlist = (id: number) => {
     setWishlist((prev) =>
@@ -107,7 +143,7 @@ export default function ProductCatalogPage() {
     if (navigator.share) {
       try {
         await navigator.share(shareData);
-      } catch (err) {
+      } catch {
         // User cancelled share
       }
     } else {
@@ -115,6 +151,39 @@ export default function ProductCatalogPage() {
       setCopiedId(product.id);
       setTimeout(() => setCopiedId(null), 2000);
     }
+  };
+
+  const handleAddToCart = (product: Product, qtyToAdd = 1) => {
+    const idSeller = product.idSeller ?? "seller-default";
+    const idProduct = product.idProduct ?? String(product.id);
+    const idItem = product.idItem ?? `item-${product.id}`;
+    const namaItem = product.namaItem ?? "Default";
+    const newIdList = `${idProduct}-${idItem}-${Date.now()}`;
+
+    const hargaItemNum = product.originalPrice ?? product.price;
+    const finalPrice = product.price;
+    const discountAmount = Math.max(0, hargaItemNum - finalPrice);
+
+    const cartPayload = {
+      id: newIdList,
+      idList: newIdList,
+      idSeller,
+      idProduct,
+      idItem,
+      productName: `${product.name} (${namaItem})`,
+      productImage: product.image,
+      hargaItem: hargaItemNum,
+      hargaDiskon: discountAmount,
+      nilaiDiskon: product.nilaiDiskon ?? discountAmount,
+      quantity: qtyToAdd,
+      totalHargaItem: hargaItemNum * qtyToAdd,
+      hargaList: finalPrice * qtyToAdd,
+    } as unknown as Parameters<typeof addItemToCart>[0];
+
+    dispatch(addItemToCart(cartPayload));
+
+    setAddedId(product.id);
+    setTimeout(() => setAddedId(null), 1500);
   };
 
   return (
@@ -140,6 +209,7 @@ export default function ProductCatalogPage() {
           {products.map((product) => {
             const isWishlisted = wishlist.includes(product.id);
             const isCopied = copiedId === product.id;
+            const isAdded = addedId === product.id;
 
             // VARIASI 1: KARTU BENTO UNGGULAN (Span 2 Kolom & 2 Baris di Desktop)
             if (product.isFeatured) {
@@ -214,7 +284,6 @@ export default function ProductCatalogPage() {
                     <h2 className="mt-1.5 text-2xl font-bold leading-snug sm:text-3xl">
                       {product.name}
                     </h2>
-
                     <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
                       <div>
                         {product.originalPrice && (
