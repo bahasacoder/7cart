@@ -41,6 +41,7 @@ export default function Footer() {
         <div className="flex flex-col gap-5">
             <div className="text-lg font-medium">Resources</div>
             <ul className="text-muted-foreground space-y-3">
+                <li><a href="/wishlist" className="hover:text-foreground transition-colors duration-300">Wishlist</a></li>
                 <li><a href="/cart" className="hover:text-foreground transition-colors duration-300">Carts</a></li>
                 <li><a href="/checkout" className="hover:text-foreground transition-colors duration-300">Checkout</a></li>
                 <li><a href="/invoices" className="hover:text-foreground transition-colors duration-300">Invoices</a></li>
