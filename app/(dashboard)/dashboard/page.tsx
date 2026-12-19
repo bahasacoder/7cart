@@ -7,6 +7,7 @@ import OrdersView from "./orders/OrdersView";
 import InvoicesView from "./invoices/InvoicesView"
 import CustomersView from "./customers/CustomersView";
 import SellersView from "./sellers/SellersView";
+import CategoriesDashboardView from "./categories/CategoriesDashboardView"
 
 const KPI_STATS = [
   { label: "Total Revenue", value: "Rp 48.295.000", delta: "+12.5%", positive: true },
@@ -53,6 +54,8 @@ export default function DashboardPage() {
           onEditProduct={() => setActiveTab("Products")}
         />
       )
+    case "Categories":
+      return <CategoriesDashboardView />;
 
     case "Orders":
       return <OrdersView />;
@@ -65,6 +68,7 @@ export default function DashboardPage() {
 
     case "Sellers":
       return <SellersView />;
+
 
     case "Dashboard":
     default:
