@@ -4,9 +4,9 @@ import { useState, type ReactNode } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { ChevronRightIcon, CircleSmallIcon, LogInIcon } from 'lucide-react'
+import { useAppSelector } from '@/lib/hooks'
 
 import RegisterCustomerDialog from '@/components/RegisterCustomerDialog'
-import { useAppSelector } from '@/redux/hooks'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
 import {
   DropdownMenu,
