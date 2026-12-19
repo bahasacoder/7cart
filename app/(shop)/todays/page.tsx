@@ -121,7 +121,7 @@ const formatRupiah = (angka: number) => {
 };
 
 export default function ProductCatalogPage() {
-  const dispatch = useDispatch<AppDispatch>();
+  const dispatch = useDispatch<useAppDispatch>();
   const [wishlist, setWishlist] = useState<number[]>([]);
   const [copiedId, setCopiedId] = useState<number | null>(null);
   const [addedId, setAddedId] = useState<number | null>(null);
