@@ -254,18 +254,18 @@ const HeaderMenu = ({ navigationData, className }: HeaderProps) => {
         </Tooltip>
 
         {/* Unified Login Button (Icon on Mobile, Pill on Desktop) */}
+        
         {!showCustomerUI && (
           <Tooltip>
             <TooltipTrigger
               type="button"
               onClick={() => setIsRegisterOpen(true)}
               aria-label="Login"
-              className="bg-primary text-primary-foreground hover:bg-primary/90 inline-flex size-9 shrink-0 items-center justify-center rounded-full text-sm font-medium transition-colors sm:w-auto sm:px-4 sm:py-2"
+              className="hidden sm:inline-flex bg-primary text-primary-foreground hover:bg-primary/90 shrink-0 items-center justify-center rounded-full px-4 py-2 text-sm font-medium transition-colors"
             >
-              <LogInIcon className="size-4 sm:hidden" />
-              <span className="max-sm:hidden">Login</span>
+              <span>Login</span>
             </TooltipTrigger>
-            <TooltipContent className="sm:hidden">Login</TooltipContent>
+            <TooltipContent>Login</TooltipContent>
           </Tooltip>
         )}
       </TooltipProvider>
@@ -324,13 +324,14 @@ const HeaderMenu = ({ navigationData, className }: HeaderProps) => {
           <Button
             variant="outline"
             size="icon"
-            className="size-9 shrink-0 rounded-full lg:hidden"
+            className="size-9 shrink-0 rounded-full transition-all duration-150 hover:border-emerald-500/50 hover:bg-emerald-50/60 hover:text-emerald-600 active:scale-90 data-[state=open]:scale-95 data-[state=open]:border-emerald-600 data-[state=open]:bg-emerald-600 data-[state=open]:text-white data-[state=open]:ring-4 data-[state=open]:ring-emerald-500/20 lg:hidden dark:hover:border-emerald-400/50 dark:hover:bg-emerald-950/40 dark:hover:text-emerald-400 dark:data-[state=open]:border-emerald-500 dark:data-[state=open]:bg-emerald-500 dark:data-[state=open]:text-zinc-950 dark:data-[state=open]:ring-emerald-400/20"
           >
-            <MenuIcon className="size-4" />
+            <MenuIcon className="size-4 transition-transform duration-200 [[data-state=open]>&]:rotate-90" />
             <span className="sr-only">Menu</span>
           </Button>
         }
       />
+
     </div>
     </div>
     </header>
