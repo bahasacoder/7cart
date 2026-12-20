@@ -13,8 +13,11 @@ import {
   Share2,
 } from "lucide-react";
 import ProductSearchBox from "@/components/ProductSearchBox";
-
 import productsData from "@/data/products.json";
+import {
+  addItemToWishlist,
+  removeItemFromWishlist,
+} from "@/lib/features/wishlist/wishlistSlice"; // adjust to your slice path
 
 export interface ProductVariantItem {
   idItem: string;
@@ -79,15 +82,25 @@ export default function ProductGridShop({
   const dispatch = useDispatch();
   const [addedIdItem, setAddedIdItem] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
-
   // Menyimpan idItem yang sedang dipilih untuk tiap idProduct
   const [selectedVariants, setSelectedVariants] = useState<Record<string, string>>({});
-
+  const wishlistItems = useSelector((state: RootState) => state.wishlist?.items ?? []);
   const handleSelectVariant = (idProduct: string, idItem: string) => {
     setSelectedVariants((prev) => ({
       ...prev,
       [idProduct]: idItem,
     }));
+  };
+
+  const isProductWishlisted = (product: Product) =>
+    wishlistItems.some((item) => item.id === product.id);
+  
+  const toggleWishlist = (product: Product) => {
+    if (isProductWishlisted(product)) {
+      dispatch(removeItemFromWishlist(product.id));
+    } else {
+      dispatch(addItemToWishlist(product));
+    }
   };
 
   const handleAddToCart = (product: ProductData, activeItem: ProductVariantItem) => {
@@ -239,6 +252,27 @@ export default function ProductGridShop({
                       Premium
                     </span>
                   )}
+                  {/* Wishlist Button (Bottom-Left) */}
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      onToggleWishlist?.(product);
+                    }}
+                    aria-label={isWishlisted ? "Hapus dari wishlist" : "Tambah ke wishlist"}
+                    className={`absolute bottom-2.5 left-2.5 inline-flex size-8 items-center justify-center rounded-full border backdrop-blur-xs transition ${
+                      isWishlisted
+                        ? "border-zinc-900 bg-zinc-900 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-950"
+                        : "border-zinc-200/80 bg-white/85 text-zinc-800 hover:bg-white dark:border-zinc-700/80 dark:bg-zinc-900/85 dark:text-zinc-200 dark:hover:bg-zinc-900"
+                    }`}
+                  >
+                    <Heart
+                      className={`size-4 transition-transform active:scale-90 ${
+                        isWishlisted ? "fill-current" : ""
+                      }`}
+                    />
+                  </button>
 
                   <span className="absolute right-2.5 bottom-2.5 rounded-lg bg-black/65 px-2.5 py-1 text-[11px] font-medium text-white backdrop-blur-xs">
                     Stok: {currentStock} {activeItem?.unit || product.satuan}
