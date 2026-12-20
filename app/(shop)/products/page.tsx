@@ -4,7 +4,14 @@ import React, { useState, useEffect, useMemo } from "react";
 import { useDispatch } from "react-redux";
 import { addItemToCart } from "@/lib/features/cart/cartSlice";
 import { generateCartId, formatRupiah } from "@/lib/functions/generalApp";
-import { Tag, ChevronRight, BadgeCheck, ShoppingCart, Check } from "lucide-react";
+import {
+  Tag,
+  BadgeCheck,
+  ChevronRight,
+  Check,
+  ShoppingCart,
+  Share2,
+} from "lucide-react";
 import ProductSearchBox from "@/components/ProductSearchBox";
 
 import productsData from "@/data/products.json";
@@ -71,6 +78,7 @@ export default function ProductGridShop({
 }: ProductGridProps) {
   const dispatch = useDispatch();
   const [addedIdItem, setAddedIdItem] = useState<string | null>(null);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
 
   // Menyimpan idItem yang sedang dipilih untuk tiap idProduct
   const [selectedVariants, setSelectedVariants] = useState<Record<string, string>>({});
@@ -131,6 +139,38 @@ export default function ProductGridShop({
     }
     setShuffledProducts(copy);
   }, [products]);
+
+  async function handleShareProduct(product: Product, activeItem?: ProductItem) {
+    const shareUrl = `${window.location.origin}/products/${product.productSlug}`;
+    const variantLabel = activeItem?.namaItem ? ` (${activeItem.namaItem})` : "";
+    const shareTitle = `${product.productName}${variantLabel}`;
+    const shareText = `Cek ${shareTitle} - ${product.teaser || product.descriptions}`;
+  
+    try {
+      if (navigator.share) {
+        await navigator.share({
+          title: shareTitle,
+          text: shareText,
+          url: shareUrl,
+        });
+        return;
+      }
+    } catch (err) {
+      // Ignore user cancellation; fall back to clipboard on failure
+      if (err instanceof Error && err.name === "AbortError") return;
+    }
+  
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      setCopiedId(product.idProduct);
+      setTimeout(() => {
+        setCopiedId((prev) => (prev === product.idProduct ? null : prev));
+      }, 2000);
+    } catch {
+      // Fallback if clipboard permission is blocked
+      window.prompt("Salin link produk ini:", shareUrl);
+    }
+  }
 
   return (
     <div className="w-full min-h-screen bg-background">
@@ -266,14 +306,38 @@ export default function ProductGridShop({
                           {formatRupiah(finalPrice)}
                         </p>
                       </div>
-
-                      <a
-                        href={`/products/${product.productSlug}`}
-                        className="inline-flex items-center text-xs font-medium text-indigo-600 hover:text-indigo-700"
-                      >
-                        Detail
-                        <ChevronRight className="size-3.5" />
-                      </a>
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => handleShareProduct(product, activeItem)}
+                          title="Bagikan produk"
+                          aria-label={`Bagikan ${product.productName}`}
+                          className={`inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-xs font-medium transition ${
+                            copiedId === product.idProduct
+                              ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+                              : "border-zinc-200 bg-zinc-50 text-zinc-600 hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-600"
+                          }`}
+                        >
+                          {copiedId === product.idProduct ? (
+                            <>
+                              <Check className="size-3.5" />
+                              <span>Tersalin</span>
+                            </>
+                          ) : (
+                            <>
+                              <Share2 className="size-3.5" />
+                              <span>Share</span>
+                            </>
+                          )}
+                        </button>
+                        <a
+                          href={`/products/${product.productSlug}`}
+                          className="inline-flex items-center text-xs font-medium text-indigo-600 hover:text-indigo-700"
+                        >
+                          Detail
+                          <ChevronRight className="size-3.5" />
+                        </a>
+                      </div>
                     </div>
                     <button
                       type="button"
