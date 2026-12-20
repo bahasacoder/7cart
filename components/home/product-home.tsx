@@ -155,7 +155,7 @@ export default function ProductPage() {
     (state: RootState) => state.wishlist?.items ?? [],
   );
 
-  const isItemWishlisted = (item: typeof products) =>
+  const isItemWishlisted = (item: ProductItem) =>
   wishlistItems.some(
     (w) =>
       w.id === item.idItem ||
@@ -163,11 +163,14 @@ export default function ProductPage() {
       w.id === item.idProduct,
   );
 
-const handleToggleWishlist = (item: typeof products, finalPrice: number) => {
+const handleToggleWishlist = (item: ProductItem, finalPrice: number) => {
   if (isItemWishlisted(item)) {
     dispatch(removeItemFromWishlist(item.idItem));
     return;
   }
+
+  const hargaItemNum = Number(item.hargaItem) || 0;
+  const computedDiskon = (hargaItemNum * (item.nilaiDiskon ?? 0)) / 100;
 
   dispatch(
     addItemToWishlist({
@@ -177,15 +180,15 @@ const handleToggleWishlist = (item: typeof products, finalPrice: number) => {
       productName: `${item.productName} (${item.namaItem})`,
       productSlug: item.productSlug,
       productImage: item.imagesItem?.[0] ?? "",
-      hargaItem: Number(item.hargaItem) || 0,
-      hargaDiskon: Number(item.hargaDiskon) || 0,
+      hargaItem: hargaItemNum,
+      hargaDiskon: computedDiskon,
       nilaiDiskon: item.nilaiDiskon ?? 0,
       hargaAkhir: finalPrice,
     } as unknown as Parameters<typeof addItemToWishlist>[0]),
   );
 };
 
-const handleShareProduct = async (item: typeof products) => {
+const handleShareProduct = async (item: ProductItem) => {
   const shareUrl = `${window.location.origin}/${item.productSlug}`;
   const shareTitle = `${item.productName} (${item.namaItem})`;
 
@@ -212,7 +215,7 @@ const handleShareProduct = async (item: typeof products) => {
     window.prompt("Salin link produk ini:", shareUrl);
   }
 };
-
+  
  const handleAddToCart = (product: ProductItem, hargaAkhir: number) => {
    const newIdList = generateCartId("LIST");
    setIdList(newIdList);
