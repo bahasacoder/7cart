@@ -4,15 +4,32 @@ import CategoryProductGrid from "@/components/CategoryProductGrid";
 import { Product } from "@/types/product";
 import productsData from "@/data/products.json";
 
-function AllCategoriesContent() {
-  const allProducts = productsData as Product[];
+const allProducts: Product[] = Array.isArray(productsData)
+  ? (productsData as Product[])
+  : ((productsData as { products?: Product[] }).products ?? []);
 
+function AllCategoriesContent() {
   const uniqueCategories = Array.from(
     new Set(
       allProducts.flatMap((p) =>
-        p.categories.map((c) => c.toLowerCase().trim())
+        (p.categories ?? []).map((c) => c.toLowerCase().trim()).filter(Boolean)
       )
     )
+  );
+
+  const categoryCounts = allProducts.reduce<Record<string, number>>(
+    (acc, product) => {
+      const normalizedCats = new Set(
+        (product.categories ?? [])
+          .map((c) => c.toLowerCase().trim())
+          .filter(Boolean)
+      );
+      normalizedCats.forEach((cat) => {
+        acc[cat] = (acc[cat] ?? 0) + 1;
+      });
+      return acc;
+    },
+    {}
   );
 
   return (
@@ -65,7 +82,7 @@ function AllCategoriesContent() {
                 href={`/category/${encodeURIComponent(cat)}`}
                 className="px-4 py-2 rounded-full text-xs sm:text-sm font-medium capitalize bg-slate-100 text-slate-700 hover:bg-slate-200 transition"
               >
-                {cat}
+                {cat} ({categoryCounts[cat] ?? 0})
               </Link>
             ))}
           </div>
