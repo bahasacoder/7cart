@@ -71,7 +71,7 @@ const products: Product[] = [
     namaItem: "Ayam Jantan",
     name: "Anakan Jantan AKA",
     category: "Anakan",
-    price: 8500000,
+    price: 75000,
     rating: 5.0,
     reviews: 89,
     badge: "Baru",
