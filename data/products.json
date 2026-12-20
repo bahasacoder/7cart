@@ -1,4 +1,5 @@
-[
+{
+  "products": [
     {
       "idProduct": "PROD-ce39fc2f-c409-46e7-b548-803e3db09270",
       "productName": "Burger Ayam Panggang",
@@ -200,8 +201,7 @@
           "idItem": "ITEM-497041ff",
           "namaItem": "Eksklusif",
           "imagesItem": [
-            "https://iili.io/oHk3XOg.md.jpg",
-            "https://iili.io/oHk3GUP.md.jpg"
+            "https://res.cloudinary.com/dv31qjkfz/image/upload/v1797656296/IMG20261219100952.jpg"
           ],
           "size": "1500",
           "unit": "ekor",
@@ -774,4 +774,5 @@
         }
       ]
     }
-]
+  ]
+}
