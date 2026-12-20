@@ -24,11 +24,6 @@ export async function generateStaticParams() {
         }
       });
     });
-  
-    return Array.from(allCategories).map((slug) => ({
-      slug,
-    }));
-  }
 
   products.forEach((product) => {
     product.categories.forEach((cat) => {
