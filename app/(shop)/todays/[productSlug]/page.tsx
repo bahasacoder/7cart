@@ -4,14 +4,19 @@ import productsData from "@/data/products.json";
 import { Product } from "@/types/product";
 import ProductDetailClient from "./ProductDetailClient";
 
-const allProducts: Product[] = productsData;
+const allProducts: Product[] = Array.isArray(productsData)
+  ? (productsData as Product[])
+  : ((productsData as { products?: Product[] }).products ?? []);
 
 // WAJIB di Server Component saat memakai output: "export"
 export async function generateStaticParams() {
-  return allProducts.map((product) => ({
-    productSlug: product.productSlug,
-  }));
+  return allProducts
+    .filter((product) => Boolean(product.productSlug))
+    .map((product) => ({
+      productSlug: product.productSlug,
+    }));
 }
+
 
 interface PageProps {
   params: Promise<{ productSlug: string }>;
@@ -21,8 +26,12 @@ interface PageProps {
 async function ProductLoader({ params }: PageProps) {
   const { productSlug } = await params;
 
+  if (!productSlug) {
+    notFound();
+  }
+
   const product = allProducts.find(
-    (p) => p.productSlug.toLowerCase() === productSlug.toLowerCase()
+    (p) => p.productSlug?.toLowerCase() === productSlug.toLowerCase()
   );
 
   if (!product) {
