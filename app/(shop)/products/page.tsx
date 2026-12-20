@@ -279,18 +279,22 @@ export default function ProductGridShop({
                     onClick={(e) => {
                       e.preventDefault();
                       e.stopPropagation();
-                      onToggleWishlist?.(product);
+                      toggleWishlist(product, activeItem);
                     }}
-                    aria-label={isProductWishlisted ? "Hapus dari wishlist" : "Tambah ke wishlist"}
+                    aria-label={
+                      isProductWishlisted(product)
+                        ? "Hapus dari wishlist"
+                        : "Tambah ke wishlist"
+                    }
                     className={`absolute bottom-2.5 left-2.5 inline-flex size-8 items-center justify-center rounded-full border backdrop-blur-xs transition ${
-                      isProductWishlisted
+                      isProductWishlisted(product)
                         ? "border-zinc-900 bg-zinc-900 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-950"
                         : "border-zinc-200/80 bg-white/85 text-zinc-800 hover:bg-white dark:border-zinc-700/80 dark:bg-zinc-900/85 dark:text-zinc-200 dark:hover:bg-zinc-900"
                     }`}
                   >
                     <Heart
                       className={`size-4 transition-transform active:scale-90 ${
-                        isProductWishlisted ? "fill-current" : ""
+                        isProductWishlisted(product) ? "fill-current" : ""
                       }`}
                     />
                   </button>
