@@ -68,8 +68,13 @@ const resolveProductImage = (product: ProductData): string => {
   return `/images/${mainImg}`;
 };
 
+const DEFAULT_PRODUCTS: ProductData[] = Array.isArray(productsData)
+  ? (productsData as unknown as ProductData[])
+  : ((productsData as { products?: ProductData[] }).products ?? []);
+
+
 export default function ProductGridShop({
-  products = productsData as unknown as ProductData[],
+  products = DEFAULT_PRODUCTS,
   onSelectProduct,
 }: ProductGridProps) {
   const dispatch = useDispatch();
