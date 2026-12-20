@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useState, useEffect, useMemo } from "react";
-import { useDispatch } from "react-redux";
+import React, { useState, useEffect } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import type { RootState } from "@/lib/store"; // adjust if your store path is "@/store"
 import { addItemToCart } from "@/lib/features/cart/cartSlice";
 import { generateCartId, formatRupiah } from "@/lib/functions/generalApp";
 import {
@@ -11,13 +12,14 @@ import {
   Check,
   ShoppingCart,
   Share2,
+  Heart,
 } from "lucide-react";
 import ProductSearchBox from "@/components/ProductSearchBox";
 import productsData from "@/data/products.json";
 import {
   addItemToWishlist,
   removeItemFromWishlist,
-} from "@/lib/features/wishlist/wishlistSlice"; // adjust to your slice path
+} from "@/lib/features/wishlist/wishlistSlice";
 
 export interface ProductVariantItem {
   idItem: string;
@@ -65,16 +67,6 @@ const resolveProductImage = (product: ProductData): string => {
   return `/images/${mainImg}`;
 };
 
-// Helper: Fisher-Yates shuffle (does not mutate original array)
-function shuffleArray<T>(array: T[]): T[] {
-  const copy = [...array];
-  for (let i = copy.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [copy[i], copy[j]] = [copy[j], copy[i]];
-  }
-  return copy;
-}
-
 export default function ProductGridShop({
   products = productsData as unknown as ProductData[],
   onSelectProduct,
@@ -82,9 +74,12 @@ export default function ProductGridShop({
   const dispatch = useDispatch();
   const [addedIdItem, setAddedIdItem] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
-  // Menyimpan idItem yang sedang dipilih untuk tiap idProduct
   const [selectedVariants, setSelectedVariants] = useState<Record<string, string>>({});
-  const wishlistItems = useSelector((state: RootState) => state.wishlist?.items ?? []);
+
+  const wishlistItems = useSelector(
+    (state: RootState) => state.wishlist?.items ?? [],
+  );
+
   const handleSelectVariant = (idProduct: string, idItem: string) => {
     setSelectedVariants((prev) => ({
       ...prev,
@@ -92,18 +87,46 @@ export default function ProductGridShop({
     }));
   };
 
-  const isProductWishlisted = (product: Product) =>
-    wishlistItems.some((item) => item.id === product.id);
-  
-  const toggleWishlist = (product: Product) => {
+  const isProductWishlisted = (product: ProductData): boolean =>
+    wishlistItems.some(
+      (item) =>
+        item.id === product.idProduct ||
+        (item as { idProduct?: string }).idProduct === product.idProduct,
+    );
+
+  const toggleWishlist = (
+    product: ProductData,
+    activeItem?: ProductVariantItem,
+  ) => {
     if (isProductWishlisted(product)) {
-      dispatch(removeItemFromWishlist(product.id));
-    } else {
-      dispatch(addItemToWishlist(product));
+      dispatch(removeItemFromWishlist(product.idProduct));
+      return;
     }
+
+    const hargaItemNum = Number(activeItem?.hargaItem) || 0;
+    const discountAmount = Number(activeItem?.hargaDiskon) || 0;
+
+    const wishlistPayload = {
+      id: product.idProduct,
+      idProduct: product.idProduct,
+      idItem: activeItem?.idItem,
+      productName: activeItem?.namaItem
+        ? `${product.productName} (${activeItem.namaItem})`
+        : product.productName,
+      productSlug: product.productSlug,
+      productImage: activeItem?.imagesItem?.[0] ?? resolveProductImage(product),
+      hargaItem: hargaItemNum,
+      hargaDiskon: discountAmount,
+      nilaiDiskon: activeItem?.nilaiDiskon ?? 0,
+    } as unknown as Parameters<typeof addItemToWishlist>[0];
+
+    dispatch(addItemToWishlist(wishlistPayload));
   };
 
-  const handleAddToCart = (product: ProductData, activeItem: ProductVariantItem) => {
+  const handleAddToCart = (
+    product: ProductData,
+    activeItem: ProductVariantItem,
+  ) => {
     if (!activeItem || activeItem.stokItem <= 0) return;
 
     const newIdList = generateCartId("LIST");
@@ -130,20 +153,17 @@ export default function ProductGridShop({
       hargaList: finalPrice * qty,
     } as unknown as Parameters<typeof addItemToCart>[0];
 
-    // Dispatch ke Redux Toolkit store
     dispatch(addItemToCart(cartPayload));
 
-    // Picu efek visual pada tombol kartu yang diklik
     setAddedIdItem(activeItem.idItem);
     setTimeout(() => {
       setAddedIdItem((prev) => (prev === activeItem.idItem ? null : prev));
     }, 1500);
   };
 
-  // 1. Create state initialized with `products` (prevents Next.js hydration errors)
-  const [shuffledProducts, setShuffledProducts] = useState<ProductData[]>(products);
+  const [shuffledProducts, setShuffledProducts] =
+    useState<ProductData[]>(products);
 
-  // 2. Shuffle on the client whenever `products` updates
   useEffect(() => {
     const copy = [...products];
     for (let i = copy.length - 1; i > 0; i--) {
@@ -153,12 +173,15 @@ export default function ProductGridShop({
     setShuffledProducts(copy);
   }, [products]);
 
-  async function handleShareProduct(product: ProductData, activeItem?: ProductVariantItem) {
+  async function handleShareProduct(
+    product: ProductData,
+    activeItem?: ProductVariantItem,
+  ) {
     const shareUrl = `${window.location.origin}/products/${product.productSlug}`;
     const variantLabel = activeItem?.namaItem ? ` (${activeItem.namaItem})` : "";
     const shareTitle = `${product.productName}${variantLabel}`;
     const shareText = `Cek ${shareTitle} - ${product.teaser || product.descriptions}`;
-  
+
     try {
       if (navigator.share) {
         await navigator.share({
@@ -169,10 +192,9 @@ export default function ProductGridShop({
         return;
       }
     } catch (err) {
-      // Ignore user cancellation; fall back to clipboard on failure
       if (err instanceof Error && err.name === "AbortError") return;
     }
-  
+
     try {
       await navigator.clipboard.writeText(shareUrl);
       setCopiedId(product.idProduct);
@@ -180,7 +202,6 @@ export default function ProductGridShop({
         setCopiedId((prev) => (prev === product.idProduct ? null : prev));
       }, 2000);
     } catch {
-      // Fallback if clipboard permission is blocked
       window.prompt("Salin link produk ini:", shareUrl);
     }
   }
