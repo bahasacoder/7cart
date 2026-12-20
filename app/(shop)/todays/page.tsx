@@ -107,7 +107,7 @@ const products: Product[] = [
     rating: 4.6,
     reviews: 64,
     colors: ["#18181b", "#78350f"],
-    image: "",
+    image: "https://res.cloudinary.com/dv31qjkfz/image/upload/v1797773375/IMG20261220055936.jpg",
   },
 ];
 
