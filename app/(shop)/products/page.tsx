@@ -282,11 +282,11 @@ export default function ProductGridShop({
                   />
                     {previewImage && (
                       <div
-                        className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-xs animate-in fade-in duration-200"
+                        className="fixed inset-0 z-50 flex items-center justify-center bg-transparent p-4 animate-in fade-in duration-200"
                         onClick={() => setPreviewImage(null)}
                       >
                         <div
-                          className="relative max-h-[90vh] max-w-3xl overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-950 shadow-2xl"
+                          className="relative max-h-[90vh] max-w-3xl overflow-hidden rounded-2xl border border-zinc-200/80 bg-transparent shadow-2xl dark:border-zinc-700/80"
                           onClick={(e) => e.stopPropagation()}
                         >
                           <button
@@ -304,15 +304,12 @@ export default function ProductGridShop({
                             className="max-h-[82vh] w-auto max-w-full object-contain"
                           />
                     
-                          <div className="border-t border-zinc-800 bg-zinc-900/90 px-4 py-2.5 text-center text-xs font-medium text-zinc-200">
+                          <div className="bg-black/60 px-4 py-2 text-center text-xs font-medium text-white backdrop-blur-xs">
                             {previewImage.alt}
                           </div>
                         </div>
                       </div>
                     )}
-
-
-
                   {discountPercent > 0 && (
                     <span className="absolute top-3 left-3 inline-flex items-center gap-1 rounded-full bg-rose-600 px-2.5 py-0.5 text-xs font-semibold text-white shadow-xs">
                       <Tag className="size-3" />
