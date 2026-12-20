@@ -18,6 +18,7 @@ import customerReducer from "./features/customer/customerSlice";
 import addressReducer from "./features/customer/addressSlice";
 import invoiceReducer from "./features/invoice/invoiceSlice"
 // import customerMultiReducer from './features/customer/customerMultiSlice';
+import wishlistReducer from "./features/wishlist/wishlistSlice";
 
 const rootPersistConfig = {
   key: 'root',
@@ -33,6 +34,7 @@ const rootReducer = combineReducers({
   customer: customerReducer,
   address: addressReducer,
   invoice: invoiceReducer,
+  wishlist: wishlistReducer,
 })
 const persistedReducer = persistReducer(rootPersistConfig, rootReducer)
   
