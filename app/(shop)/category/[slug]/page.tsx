@@ -39,8 +39,6 @@ async function CategoryContent({
   const { slug } = await params;
   const decodedSlug = decodeURIComponent(slug).toLowerCase().trim();
 
-  const allProducts = productsData as Product[];
-
    const filteredProducts = allProducts.filter((product) =>
     (product.categories ?? []).some(
       (cat) => cat.toLowerCase().trim() === decodedSlug,
