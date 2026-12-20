@@ -279,7 +279,7 @@ export default function ProductGridShop({
                     onClick={(e) => {
                       e.preventDefault();
                       e.stopPropagation();
-                      toggleWishlist(product, activeItem);
+                      onToggleWishlist(product, activeItem);
                     }}
                     aria-label={
                       isProductWishlisted(product)
