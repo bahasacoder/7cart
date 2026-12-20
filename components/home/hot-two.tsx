@@ -36,9 +36,7 @@ const PRODUCTS: ProductItem[] = [
     hargaItem: 25000, // Diubah ke number agar tidak NaN saat kalkulasi
     nilaiDiskon: 0,
     description: "Bahan Telur Ayam • Gurih Rasa (100g)",
-    imagesItem: [
-      "https://raw.githubusercontent.com/bahasacoder/step-cart/refs/heads/main/uploads/2026-07-29T06-46-44-073Z-p2c3zeb2s.png",
-    ],
+    imagesItem: ["https://res.cloudinary.com/dv31qjkfz/image/upload/v1797775279/image_f87ddab0.jpg",],
     badge: "Best Seller",
     bgAccent: "bg-amber-50/70",
     quantity: 1,
@@ -54,7 +52,7 @@ const PRODUCTS: ProductItem[] = [
     hargaItem: 25000, // Diubah ke number agar tidak NaN saat kalkulasi
     nilaiDiskon: 0,
     description: "Bahan Ikan Cakalang Pilihan",
-    imagesItem: ["/images/sambacakalang2.png"],
+    imagesItem: ["https://res.cloudinary.com/dv31qjkfz/image/upload/v1797775332/image_5fd23940.jpg"],
     badge: "New Arrival",
     bgAccent: "bg-emerald-50/70",
     quantity: 1,
