@@ -52,7 +52,7 @@ const PRODUCTS: ProductItem[] = [
     hargaItem: 25000, // Diubah ke number agar tidak NaN saat kalkulasi
     nilaiDiskon: 0,
     description: "Bahan Ikan Cakalang Pilihan",
-    imagesItem: ["https://res.cloudinary.com/dv31qjkfz/image/upload/v1797775332/image_5fd23940.jpg"],
+    imagesItem: ["https://res.cloudinary.com/dv31qjkfz/image/upload/v1797775332/image_5fd23940.jpg",],
     badge: "New Arrival",
     bgAccent: "bg-emerald-50/70",
     quantity: 1,
