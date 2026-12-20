@@ -5,6 +5,10 @@ import CategoryProductGrid from "@/components/CategoryProductGrid";
 import { Product } from "@/types/product";
 import productsData from "@/data/products.json";
 
+const allProducts: Product[] = Array.isArray(productsData)
+  ? (productsData as Product[])
+  : ((productsData as { products?: Product[] }).products ?? []);
+
 interface CategoryPageProps {
   params: Promise<{ slug: string }>;
 }
@@ -12,6 +16,19 @@ interface CategoryPageProps {
 export async function generateStaticParams() {
   const products = productsData as Product[];
   const allCategories = new Set<string>();
+  allProducts.forEach((product) => {
+      (product.categories ?? []).forEach((cat) => {
+        const normalized = cat.toLowerCase().trim();
+        if (normalized) {
+          allCategories.add(normalized);
+        }
+      });
+    });
+  
+    return Array.from(allCategories).map((slug) => ({
+      slug,
+    }));
+  }
 
   products.forEach((product) => {
     product.categories.forEach((cat) => {
@@ -35,10 +52,10 @@ async function CategoryContent({
 
   const allProducts = productsData as Product[];
 
-  const filteredProducts = allProducts.filter((product) =>
-    product.categories.some(
-      (cat) => cat.toLowerCase().trim() === decodedSlug
-    )
+   const filteredProducts = allProducts.filter((product) =>
+    (product.categories ?? []).some(
+      (cat) => cat.toLowerCase().trim() === decodedSlug,
+    ),
   );
 
   if (filteredProducts.length === 0) {
@@ -48,22 +65,25 @@ async function CategoryContent({
   const uniqueCategories = Array.from(
     new Set(
       allProducts.flatMap((p) =>
-        p.categories.map((c) => c.toLowerCase().trim())
-      )
-    )
+        (p.categories ?? []).map((c) => c.toLowerCase().trim()).filter(Boolean),
+      ),
+    ),
   );
 
-  const categoryCounts = allProducts.reduce<Record<string, number>>((acc, product) => {
-    // Gunakan Set per produk agar kategori duplikat di 1 produk tidak terhitung ganda
-    const normalizedCats = new Set(
-      product.categories.map((c) => c.toLowerCase().trim())
-    );
-    normalizedCats.forEach((cat) => {
-      acc[cat] = (acc[cat] ?? 0) + 1;
-    });
-    return acc;
-  }, {});
-
+  const categoryCounts = allProducts.reduce<Record<string, number>>(
+    (acc, product) => {
+      const normalizedCats = new Set(
+        (product.categories ?? [])
+          .map((c) => c.toLowerCase().trim())
+          .filter(Boolean),
+      );
+      normalizedCats.forEach((cat) => {
+        acc[cat] = (acc[cat] ?? 0) + 1;
+      });
+      return acc;
+    },
+    {},
+  );
   const categoryTitle =
     decodedSlug.charAt(0).toUpperCase() + decodedSlug.slice(1);
 
