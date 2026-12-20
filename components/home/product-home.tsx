@@ -14,7 +14,6 @@ import {
   removeItemFromWishlist,
 } from "@/lib/features/wishlist/wishlistSlice";
 // Import Redux Toolkit hooks & action
-import { useDispatch } from "react-redux";
 import { addItemToCart } from "@/lib/features/cart/cartSlice"; // Sesuaikan path cartSlice Anda
 import { generateCartId, formatRibuan, formatRupiah } from "@/lib/functions/generalApp"
 
