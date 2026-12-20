@@ -6,7 +6,9 @@ import Link from "next/link";
 import productsData from "@/data/products.json";
 import type { Product } from "@/types/product";
 
-const PRODUCTS_DATA: Product[] = productsData as Product[];
+const PRODUCTS_DATA: Product[] = Array.isArray(productsData)
+  ? (productsData as Product[])
+  : ((productsData as { products?: Product[] }).products ?? []);
 
 const formatRupiah = (angka: number) =>
   new Intl.NumberFormat("id-ID", {
