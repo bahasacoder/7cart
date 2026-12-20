@@ -4,9 +4,15 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Navigation, Pagination } from "swiper/modules";
-import { Check, ChevronLeft, ChevronRight, ShoppingCart } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, ShoppingCart, Heart, Share2} from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion"
 
+import { useDispatch, useSelector } from "react-redux";
+import type { RootState } from "@/lib/store";
+import {
+  addItemToWishlist,
+  removeItemFromWishlist,
+} from "@/lib/features/wishlist/wishlistSlice";
 // Import Redux Toolkit hooks & action
 import { useDispatch } from "react-redux";
 import { addItemToCart } from "@/lib/features/cart/cartSlice"; // Sesuaikan path cartSlice Anda
@@ -142,9 +148,71 @@ export default function ProductPage() {
   const dispatch = useDispatch();
   const [idList, setIdList] = useState<string>(() => generateCartId("LIST"));
   const [itemProduct, setItemProduct] = useState<any[]>([]);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
   // State untuk efek animasi tombol per produk & notifikasi toast
   const [addedItemId, setAddedItemId] = useState<string | null>(null);
   const [toastProduct, setToastProduct] = useState<string | null>(null);
+  const wishlistItems = useSelector(
+    (state: RootState) => state.wishlist?.items ?? [],
+  );
+
+  const isItemWishlisted = (item: typeof product) =>
+  wishlistItems.some(
+    (w) =>
+      w.id === item.idItem ||
+      (w as { idItem?: string }).idItem === item.idItem ||
+      w.id === item.idProduct,
+  );
+
+const handleToggleWishlist = (item: typeof product, finalPrice: number) => {
+  if (isItemWishlisted(item)) {
+    dispatch(removeItemFromWishlist(item.idItem));
+    return;
+  }
+
+  dispatch(
+    addItemToWishlist({
+      id: item.idItem,
+      idProduct: item.idProduct,
+      idItem: item.idItem,
+      productName: `${item.productName} (${item.namaItem})`,
+      productSlug: item.productSlug,
+      productImage: item.imagesItem?.[0] ?? "",
+      hargaItem: Number(item.hargaItem) || 0,
+      hargaDiskon: Number(item.hargaDiskon) || 0,
+      nilaiDiskon: item.nilaiDiskon ?? 0,
+      hargaAkhir: finalPrice,
+    } as unknown as Parameters<typeof addItemToWishlist>[0]),
+  );
+};
+
+const handleShareProduct = async (item: typeof product) => {
+  const shareUrl = `${window.location.origin}/${item.productSlug}`;
+  const shareTitle = `${item.productName} (${item.namaItem})`;
+
+  try {
+    if (navigator.share) {
+      await navigator.share({
+        title: shareTitle,
+        text: `Cek ${shareTitle}`,
+        url: shareUrl,
+      });
+      return;
+    }
+  } catch (err) {
+    if (err instanceof Error && err.name === "AbortError") return;
+  }
+
+  try {
+    await navigator.clipboard.writeText(shareUrl);
+    setCopiedId(item.idItem);
+    setTimeout(() => {
+      setCopiedId((prev) => (prev === item.idItem ? null : prev));
+    }, 2000);
+  } catch {
+    window.prompt("Salin link produk ini:", shareUrl);
+  }
+};
 
  const handleAddToCart = (product: ProductItem, hargaAkhir: number) => {
    const newIdList = generateCartId("LIST");
@@ -193,13 +261,13 @@ export default function ProductPage() {
   };
 
   return (
-    <main className="flex flex-col py-8">
+          <main className="flex flex-col py-8">
       <section className="flex-1">
         {/* Wadah max-w-7xl membungkus judul SEKALIGUS grid kartu produk */}
         <div className="mx-auto max-w-7xl space-y-10 px-4 sm:px-6 lg:px-8">
           {/* Header Section */}
           <div className="space-y-2 text-center">
-            <p className="text-sm font-medium uppercase tracking-wider text-muted-foreground">
+            <p className="text-sm font-medium tracking-wider text-muted-foreground uppercase">
               Ayam Kampung Asli
             </p>
             <h2 className="text-2xl font-semibold sm:text-3xl lg:text-4xl">
@@ -216,31 +284,80 @@ export default function ProductPage() {
                 ? product.hargaItem - (product.hargaItem * product.nilaiDiskon) / 100
                 : product.hargaItem;
               const isAdded = addedItemId === product.idItem;
+              const isWishlisted = isItemWishlisted(product);
+              const isCopied = copiedId === product.idItem;
+              const hasMultipleImages = product.imagesItem.length > 1;
 
               return (
                 <div
                   key={product.idItem}
                   data-slot="card"
-                  className="bg-card text-card-foreground flex flex-col rounded-xl border group overflow-hidden shadow-xs transition-all duration-300 hover:shadow-md"
+                  className="group flex flex-col overflow-hidden rounded-xl border bg-card text-card-foreground shadow-xs transition-all duration-300 hover:shadow-md"
                 >
                   {/* Area Swiper Carousel */}
                   <div
                     className="relative aspect-square w-full overflow-hidden bg-muted/30"
                     aria-roledescription="carousel"
+                    aria-label={product.productName}
                     data-slot="carousel"
                   >
+                    {/* Top-Right Action Buttons: Wishlist & Share */}
+                    <div className="absolute top-3 right-3 z-20 flex flex-col gap-2">
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          handleToggleWishlist(product, hargaAkhir);
+                        }}
+                        aria-label={
+                          isWishlisted ? "Hapus dari wishlist" : "Tambah ke wishlist"
+                        }
+                        aria-pressed={isWishlisted}
+                        className={`flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border shadow-sm backdrop-blur-xs transition-all duration-200 hover:scale-105 active:scale-95 ${
+                          isWishlisted
+                            ? "border-zinc-950 bg-zinc-950 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-950"
+                            : "border-zinc-200/80 bg-white/85 text-zinc-900 hover:bg-white dark:border-zinc-700/80 dark:bg-zinc-900/85 dark:text-zinc-100"
+                        }`}
+                      >
+                        <Heart className={`h-4 w-4 ${isWishlisted ? "fill-current" : ""}`} />
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          handleShareProduct(product);
+                        }}
+                        aria-label="Bagikan produk"
+                        title={isCopied ? "Link disalin!" : "Bagikan produk"}
+                        className={`flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border shadow-sm backdrop-blur-xs transition-all duration-200 hover:scale-105 active:scale-95 ${
+                          isCopied
+                            ? "border-zinc-950 bg-zinc-950 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-950"
+                            : "border-zinc-200/80 bg-white/85 text-zinc-900 hover:bg-white dark:border-zinc-700/80 dark:bg-zinc-900/85 dark:text-zinc-100"
+                        }`}
+                      >
+                        {isCopied ? (
+                          <Check className="h-4 w-4" />
+                        ) : (
+                          <Share2 className="h-4 w-4" />
+                        )}
+                      </button>
+                    </div>
+
                     <Swiper
                       modules={[Navigation, Pagination]}
                       navigation={{
-                        prevEl: `.prev-${product.id}`,
-                        nextEl: `.next-${product.id}`,
+                        prevEl: `.prev-${product.idItem}`,
+                        nextEl: `.next-${product.idItem}`,
                       }}
                       pagination={{ clickable: true }}
-                      loop={product.imagesItem.length > 1}
+                      loop={hasMultipleImages}
                       className="h-full w-full"
                     >
                       {product.imagesItem.map((imgSrc, idx) => (
-                        <SwiperSlide key={idx}>
+                        <SwiperSlide key={`${product.idItem}-${idx}`}>
                           <Link
                             href={`/${product.productSlug}`}
                             className="flex h-full w-full items-center justify-center"
@@ -256,12 +373,12 @@ export default function ProductPage() {
                     </Swiper>
 
                     {/* Custom Tombol Prev & Next */}
-                    {product.imagesItem.length > 1 && (
+                    {hasMultipleImages && (
                       <>
                         <button
                           type="button"
                           aria-label="Previous slide"
-                          className={`prev-${product.id} absolute left-3 top-1/2 -translate-y-1/2 z-20 flex h-8 w-8 items-center justify-center rounded-full bg-white/85 text-gray-900 shadow-md backdrop-blur-xs border border-gray-200 transition-all duration-300 hover:bg-white hover:scale-105 opacity-90 md:opacity-0 md:group-hover:opacity-100 cursor-pointer`}
+                          className={`prev-${product.idItem} absolute top-1/2 left-3 z-20 flex h-8 w-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-gray-200 bg-white/85 text-gray-900 opacity-90 shadow-md backdrop-blur-xs transition-all duration-300 hover:scale-105 hover:bg-white focus-visible:opacity-100 md:opacity-0 md:group-hover:opacity-100`}
                         >
                           <ChevronLeft className="h-4 w-4" />
                         </button>
@@ -269,15 +386,16 @@ export default function ProductPage() {
                         <button
                           type="button"
                           aria-label="Next slide"
-                          className={`next-${product.id} absolute right-3 top-1/2 -translate-y-1/2 z-20 flex h-8 w-8 items-center justify-center rounded-full bg-white/85 text-gray-900 shadow-md backdrop-blur-xs border border-gray-200 transition-all duration-300 hover:bg-white hover:scale-105 opacity-90 md:opacity-0 md:group-hover:opacity-100 cursor-pointer`}
+                          className={`next-${product.idItem} absolute top-1/2 right-3 z-20 flex h-8 w-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-gray-200 bg-white/85 text-gray-900 opacity-90 shadow-md backdrop-blur-xs transition-all duration-300 hover:scale-105 hover:bg-white focus-visible:opacity-100 md:opacity-0 md:group-hover:opacity-100`}
                         >
                           <ChevronRight className="h-4 w-4" />
                         </button>
                       </>
                     )}
+
                     {/* Tombol Add to Cart Slide-Up dengan Animasi Feedback */}
                     <div
-                      className={`bg-card/85 backdrop-blur-xs absolute bottom-0 left-0 right-0 z-10 flex w-full flex-col items-center px-5 py-3 transition-all duration-300 border-t ${
+                      className={`absolute right-0 bottom-0 left-0 z-10 flex w-full flex-col items-center border-t bg-card/85 px-5 py-3 backdrop-blur-xs transition-all duration-300 ${
                         isAdded
                           ? "translate-y-0 opacity-100"
                           : "translate-y-0 opacity-100 md:translate-y-full md:opacity-0 md:group-hover:translate-y-0 md:group-hover:opacity-100"
@@ -288,9 +406,9 @@ export default function ProductPage() {
                         whileTap={{ scale: 0.94 }}
                         onClick={() => handleAddToCart(product, hargaAkhir)}
                         data-slot="button"
-                        className={`inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all duration-300 outline-none border shadow-xs h-10 rounded-md px-6 w-full cursor-pointer ${
+                        className={`inline-flex h-10 w-full shrink-0 cursor-pointer items-center justify-center gap-2 rounded-md border px-6 text-sm font-medium whitespace-nowrap shadow-xs transition-all duration-300 outline-none ${
                           isAdded
-                            ? "bg-emerald-600 text-white border-emerald-600 hover:bg-emerald-600"
+                            ? "border-emerald-600 bg-emerald-600 text-white hover:bg-emerald-600"
                             : "bg-background hover:bg-accent hover:text-accent-foreground"
                         }`}
                       >
@@ -323,23 +441,21 @@ export default function ProductPage() {
                         </AnimatePresence>
                       </motion.button>
                     </div>
-
-                    
                   </div>
 
                   {/* Konten Detail Kartu */}
                   <div
                     data-slot="card-content"
-                    className="px-6 py-5 z-10 flex flex-col gap-1.5 bg-card"
+                    className="z-10 flex flex-col gap-1.5 bg-card px-6 py-5"
                   >
                     <div className="flex items-center justify-between gap-2 font-semibold">
                       <Link
                         href={`/${product.productSlug}`}
-                        className="text-lg line-clamp-1 hover:underline"
+                        className="line-clamp-1 text-lg hover:underline"
                       >
                         {product.productName}
                       </Link>
-                      <span className="text-xl font-bold shrink-0">
+                      <span className="shrink-0 text-xl font-bold">
                         {formatRupiah(hargaAkhir)}
                       </span>
                     </div>
@@ -350,7 +466,7 @@ export default function ProductPage() {
                       </span>
                       {hasDiscount && (
                         <div className="flex items-center gap-2">
-                          <span className="line-through text-muted-foreground text-xs">
+                          <span className="text-xs text-muted-foreground line-through">
                             {formatRupiah(product.hargaItem)}
                           </span>
                           <span className="text-xs font-semibold text-green-600 dark:text-green-400">
