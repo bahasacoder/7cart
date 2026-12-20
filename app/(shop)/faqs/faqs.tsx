@@ -40,7 +40,7 @@ const WHATSAPP_TOPICS = [
   "Daftar Mitra Penjual UMKM",
 ];
 
-const ADMIN_WHATSAPP_NUMBER = "6281234567890"; // Ganti dengan nomor WhatsApp admin PasarBone
+const ADMIN_WHATSAPP_NUMBER = "6285211190139"; // Ganti dengan nomor WhatsApp admin PasarBone
 
 const FAQ_DATA: FAQItem[] = [
   // 1. Pemesanan & Akun
@@ -174,6 +174,17 @@ export default function FAQsPage() {
   // Interactive WhatsApp state
   const [waTopic, setWaTopic] = useState<string>(WHATSAPP_TOPICS[0]);
   const [waMessage, setWaMessage] = useState<string>("");
+  const [waOpen, setWaOpen] = useState(false);
+
+const WHATSAPP_NUMBER = "6285211190139"; // Ganti dengan nomor WA Admin PasarBone
+const QUICK_TOPICS = [
+  "Halo Admin PasarBone, saya butuh bantuan terkait pesanan.",
+  "Saya ingin konfirmasi pembayaran & cek status invoice.",
+  "Saya tertarik mendaftar sebagai Mitra Penjual UMKM Bone.",
+];
+
+const buildWaLink = (text: string) =>
+  `https://wa.me{WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
 
   const categoryCounts = useMemo(() => {
     const counts: Record<string, number> = { semua: FAQ_DATA.length };
@@ -271,6 +282,90 @@ export default function FAQsPage() {
           </div>
         </section>
       </div>
+      {/* Floating WhatsApp Widget */}
+<div className="fixed right-5 bottom-5 z-50 flex flex-col items-end gap-3">
+  {/* Quick Chat Popover Card */}
+  {waOpen && (
+    <div className="w-80 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl animate-in fade-in slide-in-from-bottom-3 duration-200">
+      {/* Card Header */}
+      <div className="flex items-center justify-between bg-emerald-600 px-4 py-3.5 text-white">
+        <div className="flex items-center gap-2.5">
+          <span className="relative flex size-9 items-center justify-center rounded-full bg-white/20">
+            <MessageCircle className="size-5" />
+            <span className="absolute right-0 bottom-0 size-2.5 rounded-full border-2 border-emerald-600 bg-lime-300" />
+          </span>
+          <div>
+            <p className="text-sm font-bold leading-tight">Admin PasarBone</p>
+            <p className="text-[11px] text-emerald-100">
+              Online • Balas cepat (08.00–21.00 WITA)
+            </p>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setWaOpen(false)}
+          aria-label="Tutup chat WhatsApp"
+          className="rounded-lg p-1 text-emerald-100 transition hover:bg-white/15 hover:text-white"
+        >
+          <X className="size-4" />
+        </button>
+      </div>
+
+      {/* Quick Prompt Options */}
+      <div className="space-y-2 bg-slate-50 p-3.5">
+        <p className="text-xs font-medium text-slate-600">
+          Halo! Pilih topik bantuan untuk langsung terhubung ke WhatsApp:
+        </p>
+
+        <div className="space-y-1.5">
+          {QUICK_TOPICS.map((topic, index) => (
+            <a
+              key={index}
+              href={buildWaLink(topic)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="block rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 transition hover:border-emerald-400 hover:bg-emerald-50/60 hover:text-emerald-800"
+            >
+              {topic}
+            </a>
+          ))}
+        </div>
+
+        <a
+          href={buildWaLink("Halo Admin PasarBone, saya ingin bertanya.")}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-semibold text-white shadow-xs transition hover:bg-emerald-700"
+        >
+          <MessageCircle className="size-4" />
+          Mulai Chat Langsung
+        </a>
+      </div>
+    </div>
+  )}
+
+  {/* Floating Trigger Button */}
+  <button
+    type="button"
+    onClick={() => setWaOpen((prev) => !prev)}
+    aria-label="Chat WhatsApp PasarBone"
+    className="group inline-flex items-center gap-2.5 rounded-full bg-emerald-600 px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-emerald-600/30 transition hover:scale-105 hover:bg-emerald-700 active:scale-95"
+  >
+    <span className="relative flex size-6 items-center justify-center">
+      {waOpen ? (
+        <X className="size-5" />
+      ) : (
+        <>
+          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-white/40 opacity-75" />
+          <MessageCircle className="relative size-5" />
+        </>
+      )}
+    </span>
+    <span className="hidden sm:inline">Chat WhatsApp</span>
+  </button>
+</div>
+
     </main>
   )
 }
