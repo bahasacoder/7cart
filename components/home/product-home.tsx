@@ -155,7 +155,7 @@ export default function ProductPage() {
     (state: RootState) => state.wishlist?.items ?? [],
   );
 
-  const isItemWishlisted = (item: typeof product) =>
+  const isItemWishlisted = (item: typeof products) =>
   wishlistItems.some(
     (w) =>
       w.id === item.idItem ||
@@ -163,7 +163,7 @@ export default function ProductPage() {
       w.id === item.idProduct,
   );
 
-const handleToggleWishlist = (item: typeof product, finalPrice: number) => {
+const handleToggleWishlist = (item: typeof products, finalPrice: number) => {
   if (isItemWishlisted(item)) {
     dispatch(removeItemFromWishlist(item.idItem));
     return;
@@ -185,7 +185,7 @@ const handleToggleWishlist = (item: typeof product, finalPrice: number) => {
   );
 };
 
-const handleShareProduct = async (item: typeof product) => {
+const handleShareProduct = async (item: typeof products) => {
   const shareUrl = `${window.location.origin}/${item.productSlug}`;
   const shareTitle = `${item.productName} (${item.namaItem})`;
 
