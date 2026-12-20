@@ -14,20 +14,14 @@ interface CategoryPageProps {
 }
 
 export async function generateStaticParams() {
-  const products = productsData as Product[];
   const allCategories = new Set<string>();
-  allProducts.forEach((product) => {
-      (product.categories ?? []).forEach((cat) => {
-        const normalized = cat.toLowerCase().trim();
-        if (normalized) {
-          allCategories.add(normalized);
-        }
-      });
-    });
 
-  products.forEach((product) => {
-    product.categories.forEach((cat) => {
-      allCategories.add(cat.toLowerCase().trim());
+  allProducts.forEach((product) => {
+    (product.categories ?? []).forEach((cat) => {
+      const normalized = cat.toLowerCase().trim();
+      if (normalized) {
+        allCategories.add(normalized);
+      }
     });
   });
 
