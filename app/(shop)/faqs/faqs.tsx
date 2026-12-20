@@ -12,6 +12,8 @@ import {
   RotateCcw,
   Store,
   MessageCircle,
+  X,
+  Send,
 } from "lucide-react";
 
 interface FAQItem {
@@ -29,6 +31,16 @@ const FAQ_CATEGORIES = [
   { id: "pengembalian", label: "Pengembalian & Garansi", icon: RotateCcw },
   { id: "mitra", label: "Mitra & Penjual", icon: Store },
 ];
+
+const WHATSAPP_TOPICS = [
+  "Tanya Status Pesanan / Invoice",
+  "Konfirmasi Pembayaran",
+  "Cek Ongkir & Kurir Lokal Bone",
+  "Pengajuan Retur / Kendala Produk",
+  "Daftar Mitra Penjual UMKM",
+];
+
+const ADMIN_WHATSAPP_NUMBER = "6281234567890"; // Ganti dengan nomor WhatsApp admin PasarBone
 
 const FAQ_DATA: FAQItem[] = [
   // 1. Pemesanan & Akun
@@ -159,8 +171,10 @@ export default function FAQsPage() {
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [openIds, setOpenIds] = useState<string[]>(["ord-1"]);
 
+  // Interactive WhatsApp state
+  const [waTopic, setWaTopic] = useState<string>(WHATSAPP_TOPICS[0]);
+  const [waMessage, setWaMessage] = useState<string>("");
 
-  // Hitung jumlah FAQ per kategori
   const categoryCounts = useMemo(() => {
     const counts: Record<string, number> = { semua: FAQ_DATA.length };
     FAQ_DATA.forEach((item) => {
@@ -169,7 +183,6 @@ export default function FAQsPage() {
     return counts;
   }, []);
 
-  // Filter FAQ berdasarkan kategori aktif & kata kunci pencarian
   const filteredFaqs = useMemo(() => {
     const query = searchQuery.toLowerCase().trim();
     return FAQ_DATA.filter((item) => {
@@ -188,6 +201,7 @@ export default function FAQsPage() {
       prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
     );
   };
+
   const handleExpandAll = () => {
     if (openIds.length === filteredFaqs.length) {
       setOpenIds([]);
@@ -195,6 +209,20 @@ export default function FAQsPage() {
       setOpenIds(filteredFaqs.map((f) => f.id));
     }
   };
+
+  const handleSendWhatsApp = () => {
+    const detail = waMessage.trim()
+      ? `\nDetail: ${waMessage.trim()}`
+      : searchQuery.trim()
+        ? `\nPertanyaan terkait: "${searchQuery.trim()}"`
+        : "";
+    const text = `Halo Admin PasarBone,\nSaya butuh bantuan mengenai *${waTopic}*.${detail}`;
+    const url = `https://wa.me{ADMIN_WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
+    window.open(url, "_blank", "noopener,noreferrer");
+  };
+
+  const allExpanded =
+    filteredFaqs.length > 0 && openIds.length === filteredFaqs.length;
 
   return (
     <main className="min-h-screen bg-slate-50 py-8 px-4 sm:px-6 lg:px-8">
@@ -208,7 +236,9 @@ export default function FAQsPage() {
               </Link>
             </li>
             <li>/</li>
-            <li className="font-semibold text-slate-800">Pusat Bantuan &amp; FAQ</li>
+            <li className="font-semibold text-slate-800">
+              Pusat Bantuan &amp; FAQ
+            </li>
           </ol>
         </nav>
 
