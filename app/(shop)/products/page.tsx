@@ -13,6 +13,7 @@ import {
   ShoppingCart,
   Share2,
   Heart,
+  X,
 } from "lucide-react";
 import ProductSearchBox from "@/components/ProductSearchBox";
 import productsData from "@/data/products.json";
