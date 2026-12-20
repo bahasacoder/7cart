@@ -23,6 +23,7 @@ import wishlistReducer from "./features/wishlist/wishlistSlice";
 const rootPersistConfig = {
   key: 'root',
   storage,
+   whitelist: ["cart", "customer", "address", "wishlist"],
 }
  
 const rootReducer = combineReducers({
