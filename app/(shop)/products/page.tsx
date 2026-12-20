@@ -75,6 +75,18 @@ export default function ProductGridShop({
   const [addedIdItem, setAddedIdItem] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [selectedVariants, setSelectedVariants] = useState<Record<string, string>>({});
+  const [previewImage, setPreviewImage] = useState<{
+    url: string;
+    alt: string;
+  } | null>(null);
+    useEffect(() => {
+      if (!previewImage) return;
+      const handleKeyDown = (e: KeyboardEvent) => {
+        if (e.key === "Escape") setPreviewImage(null);
+      };
+      window.addEventListener("keydown", handleKeyDown);
+      return () => window.removeEventListener("keydown", handleKeyDown);
+    }, [previewImage]);
 
   const wishlistItems = useSelector(
     (state: RootState) => state.wishlist?.items ?? [],
@@ -257,8 +269,48 @@ export default function ProductGridShop({
                   <img
                     src={imageUrl}
                     alt={`${product.productName} - ${activeItem?.namaItem || ""}`}
-                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      setPreviewImage({
+                        url: imageUrl,
+                        alt: `${product.productName}${activeItem?.namaItem ? ` - ${activeItem.namaItem}` : ""}`,
+                      });
+                    }}
+                    className="h-full w-full cursor-zoom-in object-cover transition-transform duration-500 group-hover:scale-105"
                   />
+                    {previewImage && (
+                      <div
+                        className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-xs animate-in fade-in duration-200"
+                        onClick={() => setPreviewImage(null)}
+                      >
+                        <div
+                          className="relative max-h-[90vh] max-w-3xl overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-950 shadow-2xl"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          <button
+                            type="button"
+                            onClick={() => setPreviewImage(null)}
+                            aria-label="Tutup pratinjau gambar"
+                            className="absolute top-3 right-3 z-10 inline-flex size-9 items-center justify-center rounded-full bg-black/60 text-white backdrop-blur-xs transition hover:bg-black/85"
+                          >
+                            <X className="size-4" />
+                          </button>
+                    
+                          <img
+                            src={previewImage.url}
+                            alt={previewImage.alt}
+                            className="max-h-[82vh] w-auto max-w-full object-contain"
+                          />
+                    
+                          <div className="border-t border-zinc-800 bg-zinc-900/90 px-4 py-2.5 text-center text-xs font-medium text-zinc-200">
+                            {previewImage.alt}
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
+
 
                   {discountPercent > 0 && (
                     <span className="absolute top-3 left-3 inline-flex items-center gap-1 rounded-full bg-rose-600 px-2.5 py-0.5 text-xs font-semibold text-white shadow-xs">
