@@ -143,7 +143,7 @@ const MenuDropdown = ({
               <div className='p-1'>
                 <DropdownMenuItem
                   onClick={handleLoginAction}
-                  className='w-full cursor-pointer justify-center rounded-md bg-emerald-600 px-3 py-2 font-semibold text-white transition-all hover:bg-emerald-500 hover:text-white focus:bg-emerald-500 focus:text-white data-[highlighted]:bg-emerald-500 data-[highlighted]:text-white active:scale-[0.97] dark:bg-emerald-500 dark:text-zinc-950 dark:hover:bg-emerald-400 dark:hover:text-zinc-950 dark:focus:bg-emerald-400 dark:focus:text-zinc-950 dark:data-[highlighted]:bg-emerald-400 dark:data-[highlighted]:text-zinc-950'
+                  className='w-full cursor-pointer justify-center rounded-md bg-zinc-600 px-3 py-2 font-semibold text-white transition-all hover:bg-zinc-500 hover:text-white focus:bg-zinc-500 focus:text-white data-[highlighted]:bg-zinc-500 data-[highlighted]:text-white active:scale-[0.97] dark:bg-zinc-500 dark:text-zinc-950 dark:hover:bg-emerald-400 dark:hover:text-zinc-950 dark:focus:bg-emerald-400 dark:focus:text-zinc-950 dark:data-[highlighted]:bg-emerald-400 dark:data-[highlighted]:text-zinc-950'
                 >
                   <LogInIcon className='mr-1.5 h-4 w-4' />
                   <span>Login</span>
