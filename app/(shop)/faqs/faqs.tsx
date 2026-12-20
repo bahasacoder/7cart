@@ -243,34 +243,34 @@ export default function FAQsPage() {
   };
 
   return (
-    <main className="min-h-screen bg-slate-50 py-8 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-5xl mx-auto">
+    <main className="min-h-screen bg-zinc-50 py-8 px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-5xl">
         {/* Breadcrumbs */}
-        <nav aria-label="Breadcrumb" className="mb-6 text-sm text-slate-500">
+        <nav aria-label="Breadcrumb" className="mb-6 text-sm text-zinc-500">
           <ol className="flex items-center space-x-2">
             <li>
-              <Link href="/" className="hover:text-emerald-600 transition">
+              <Link href="/" className="transition hover:text-zinc-950">
                 Beranda
               </Link>
             </li>
             <li>/</li>
-            <li className="font-semibold text-slate-800">
+            <li className="font-semibold text-zinc-950">
               Pusat Bantuan &amp; FAQ
             </li>
           </ol>
         </nav>
 
         {/* Hero / Header Section */}
-        <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-700 via-emerald-600 to-teal-600 p-8 sm:p-12 text-white shadow-lg mb-8">
+        <section className="relative mb-8 overflow-hidden rounded-3xl border border-zinc-800 bg-zinc-950 p-8 text-white shadow-lg sm:p-12">
           <div className="relative z-10 max-w-2xl">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-emerald-50 backdrop-blur-sm mb-4">
-              <HelpCircle className="w-3.5 h-3.5" />
+            <span className="mb-4 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-zinc-200 backdrop-blur-sm">
+              <HelpCircle className="h-3.5 w-3.5" />
               Pusat Bantuan PasarBone
             </span>
-            <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight mb-3">
+            <h1 className="mb-3 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
               Ada yang Bisa Kami Bantu?
             </h1>
-            <p className="text-emerald-50/90 text-sm sm:text-base leading-relaxed mb-6">
+            <p className="mb-6 text-sm leading-relaxed text-zinc-300 sm:text-base">
               Temukan jawaban cepat seputar cara pemesanan, metode pembayaran,
               invoice digital, hingga pengiriman produk lokal dari Bone &amp;
               untuk Bone.
@@ -278,14 +278,14 @@ export default function FAQsPage() {
 
             {/* Search Bar */}
             <div className="relative">
-              <Search className="w-5 h-5 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Search className="pointer-events-none absolute top-1/2 left-4 h-5 w-5 -translate-y-1/2 text-zinc-400" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Cari pertanyaan (misal: invoice, ongkir, COD, retur...)"
                 aria-label="Cari pertanyaan FAQ"
-                className="w-full rounded-xl border border-transparent bg-white py-3.5 pl-12 pr-4 text-sm text-slate-800 placeholder:text-slate-400 shadow-lg outline-none transition focus:border-emerald-300 focus:ring-4 focus:ring-white/25"
+                className="w-full rounded-xl border border-transparent bg-white py-3.5 pr-4 pl-12 text-sm text-zinc-950 placeholder:text-zinc-400 shadow-lg outline-none transition focus:border-zinc-400 focus:ring-4 focus:ring-white/20"
               />
             </div>
           </div>
@@ -307,11 +307,11 @@ export default function FAQsPage() {
                 aria-pressed={isActive}
                 className={`flex items-center gap-2 rounded-xl border px-3.5 py-2.5 text-xs font-semibold transition ${
                   isActive
-                    ? "border-emerald-600 bg-emerald-600 text-white shadow-sm"
-                    : "border-slate-200 bg-white text-slate-600 hover:border-emerald-300 hover:text-emerald-700"
+                    ? "border-zinc-950 bg-zinc-950 text-white shadow-sm"
+                    : "border-zinc-200 bg-white text-zinc-600 hover:border-zinc-950 hover:text-zinc-950"
                 }`}
               >
-                <Icon className="w-4 h-4 shrink-0" />
+                <Icon className="h-4 w-4 shrink-0" />
                 <span className="min-w-0 flex-1 truncate text-left">
                   {cat.label}
                 </span>
@@ -319,7 +319,7 @@ export default function FAQsPage() {
                   className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
                     isActive
                       ? "bg-white/20 text-white"
-                      : "bg-slate-100 text-slate-500"
+                      : "bg-zinc-100 text-zinc-600"
                   }`}
                 >
                   {categoryCounts[cat.id] ?? 0}
@@ -331,9 +331,9 @@ export default function FAQsPage() {
 
         {/* Result Info + Expand/Collapse All */}
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <p className="text-sm text-slate-600">
+          <p className="text-sm text-zinc-600">
             Menampilkan{" "}
-            <span className="font-semibold text-slate-900">
+            <span className="font-semibold text-zinc-950">
               {filteredFaqs.length}
             </span>{" "}
             pertanyaan
@@ -341,7 +341,7 @@ export default function FAQsPage() {
               <>
                 {" "}
                 untuk pencarian{" "}
-                <span className="font-semibold text-emerald-700">
+                <span className="font-semibold text-zinc-950 underline decoration-zinc-400 underline-offset-4">
                   &ldquo;{searchQuery.trim()}&rdquo;
                 </span>
               </>
@@ -351,7 +351,7 @@ export default function FAQsPage() {
             <button
               type="button"
               onClick={handleExpandAll}
-              className="rounded-lg border border-emerald-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-emerald-700 transition hover:border-emerald-400 hover:bg-emerald-50"
+              className="rounded-lg border border-zinc-300 bg-white px-3.5 py-1.5 text-xs font-semibold text-zinc-900 transition hover:border-zinc-950 hover:bg-zinc-100"
             >
               {allExpanded ? "Tutup Semua" : "Buka Semua"}
             </button>
@@ -369,10 +369,10 @@ export default function FAQsPage() {
               return (
                 <article
                   key={item.id}
-                  className={`overflow-hidden rounded-2xl border bg-white shadow-sm transition ${
+                  className={`overflow-hidden rounded-2xl border bg-white transition ${
                     isOpen
-                      ? "border-emerald-300 shadow-emerald-100"
-                      : "border-slate-200 hover:border-emerald-200"
+                      ? "border-zinc-950 shadow-sm"
+                      : "border-zinc-200 hover:border-zinc-400"
                   }`}
                 >
                   <h3>
@@ -385,15 +385,15 @@ export default function FAQsPage() {
                       className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left"
                     >
                       <span className="min-w-0">
-                        <span className="mb-1 inline-block rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-emerald-700">
+                        <span className="mb-1.5 inline-block rounded-full border border-zinc-200 bg-zinc-100 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-zinc-800">
                           {categoryLabel}
                         </span>
-                        <span className="block text-sm font-semibold text-slate-900 sm:text-base">
+                        <span className="block text-sm font-semibold text-zinc-950 sm:text-base">
                           {item.question}
                         </span>
                       </span>
                       <ChevronDown
-                        className={`w-5 h-5 shrink-0 text-emerald-600 transition-transform duration-200 ${
+                        className={`h-5 w-5 shrink-0 text-zinc-900 transition-transform duration-200 ${
                           isOpen ? "rotate-180" : ""
                         }`}
                       />
@@ -404,7 +404,7 @@ export default function FAQsPage() {
                       id={`faq-panel-${item.id}`}
                       role="region"
                       aria-labelledby={`faq-button-${item.id}`}
-                      className="border-t border-slate-100 px-5 py-4 text-sm leading-relaxed text-slate-600"
+                      className="border-t border-zinc-100 px-5 py-4 text-sm leading-relaxed text-zinc-600"
                     >
                       {item.answer}
                     </div>
@@ -414,12 +414,12 @@ export default function FAQsPage() {
             })}
           </div>
         ) : (
-          <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center">
-            <HelpCircle className="mx-auto mb-3 w-10 h-10 text-slate-300" />
-            <p className="text-sm font-semibold text-slate-800">
+          <div className="rounded-2xl border border-dashed border-zinc-300 bg-white p-10 text-center">
+            <HelpCircle className="mx-auto mb-3 h-10 w-10 text-zinc-300" />
+            <p className="text-sm font-semibold text-zinc-900">
               Tidak ada pertanyaan yang cocok
             </p>
-            <p className="mt-1 text-xs text-slate-500">
+            <p className="mt-1 text-xs text-zinc-500">
               Coba kata kunci lain atau pilih kategori &ldquo;Semua Topik&rdquo;.
               Masih bingung? Tanyakan langsung ke admin kami.
             </p>
@@ -433,9 +433,9 @@ export default function FAQsPage() {
               )}
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-4 inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-emerald-700"
+              className="mt-4 inline-flex items-center gap-2 rounded-xl bg-zinc-950 px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-zinc-800"
             >
-              <MessageCircle className="w-4 h-4" />
+              <MessageCircle className="h-4 w-4" />
               Tanya Admin via WhatsApp
             </a>
           </div>
