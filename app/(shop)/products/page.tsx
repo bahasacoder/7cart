@@ -140,7 +140,7 @@ export default function ProductGridShop({
     setShuffledProducts(copy);
   }, [products]);
 
-  async function handleShareProduct(product: Product, activeItem?: ProductItem) {
+  async function handleShareProduct(product: ProductData, activeItem?: ProductVariantItem) {
     const shareUrl = `${window.location.origin}/products/${product.productSlug}`;
     const variantLabel = activeItem?.namaItem ? ` (${activeItem.namaItem})` : "";
     const shareTitle = `${product.productName}${variantLabel}`;
