@@ -40,7 +40,17 @@ const WHATSAPP_TOPICS = [
   "Daftar Mitra Penjual UMKM",
 ];
 
-const ADMIN_WHATSAPP_NUMBER = "6285211190139"; // Ganti dengan nomor WhatsApp admin PasarBone
+const WHATSAPP_QUICK_TOPICS = [
+  "Halo Admin PasarBone, saya butuh bantuan terkait pesanan.",
+  "Saya ingin konfirmasi pembayaran & cek status invoice.",
+  "Saya tertarik mendaftar sebagai Mitra Penjual UMKM Bone.",
+];
+
+// Ganti dengan nomor WhatsApp admin PasarBone (format internasional tanpa +)
+const ADMIN_WHATSAPP_NUMBER = "6285211190139";
+
+const buildWaLink = (text: string) =>
+  `https://wa.me/${ADMIN_WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
 
 const FAQ_DATA: FAQItem[] = [
   // 1. Pemesanan & Akun
@@ -176,16 +186,6 @@ export default function FAQsPage() {
   const [waMessage, setWaMessage] = useState<string>("");
   const [waOpen, setWaOpen] = useState(false);
 
-const WHATSAPP_NUMBER = "6285211190139"; // Ganti dengan nomor WA Admin PasarBone
-const QUICK_TOPICS = [
-  "Halo Admin PasarBone, saya butuh bantuan terkait pesanan.",
-  "Saya ingin konfirmasi pembayaran & cek status invoice.",
-  "Saya tertarik mendaftar sebagai Mitra Penjual UMKM Bone.",
-];
-
-const buildWaLink = (text: string) =>
-  `https://wa.me{WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
-
   const categoryCounts = useMemo(() => {
     const counts: Record<string, number> = { semua: FAQ_DATA.length };
     FAQ_DATA.forEach((item) => {
@@ -213,12 +213,23 @@ const buildWaLink = (text: string) =>
     );
   };
 
+  const allExpanded =
+    filteredFaqs.length > 0 &&
+    filteredFaqs.every((item) => openIds.includes(item.id));
+
   const handleExpandAll = () => {
-    if (openIds.length === filteredFaqs.length) {
-      setOpenIds([]);
+    if (allExpanded) {
+      const visibleIds = new Set(filteredFaqs.map((item) => item.id));
+      setOpenIds((prev) => prev.filter((id) => !visibleIds.has(id)));
     } else {
-      setOpenIds(filteredFaqs.map((f) => f.id));
+      setOpenIds((prev) =>
+        Array.from(new Set([...prev, ...filteredFaqs.map((item) => item.id)]))
+      );
     }
+  };
+
+  const handleCategoryChange = (categoryId: string) => {
+    setActiveCategory(categoryId);
   };
 
   const handleSendWhatsApp = () => {
@@ -228,12 +239,8 @@ const buildWaLink = (text: string) =>
         ? `\nPertanyaan terkait: "${searchQuery.trim()}"`
         : "";
     const text = `Halo Admin PasarBone,\nSaya butuh bantuan mengenai *${waTopic}*.${detail}`;
-    const url = `https://wa.me{ADMIN_WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
-    window.open(url, "_blank", "noopener,noreferrer");
+    window.open(buildWaLink(text), "_blank", "noopener,noreferrer");
   };
-
-  const allExpanded =
-    filteredFaqs.length > 0 && openIds.length === filteredFaqs.length;
 
   return (
     <main className="min-h-screen bg-slate-50 py-8 px-4 sm:px-6 lg:px-8">
@@ -277,95 +284,289 @@ const buildWaLink = (text: string) =>
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Cari pertanyaan (misal: invoice, ongkir, COD, retur...)"
+                aria-label="Cari pertanyaan FAQ"
+                className="w-full rounded-xl border border-transparent bg-white py-3.5 pl-12 pr-4 text-sm text-slate-800 placeholder:text-slate-400 shadow-lg outline-none transition focus:border-emerald-300 focus:ring-4 focus:ring-white/25"
               />
             </div>
           </div>
         </section>
-      </div>
-      {/* Floating WhatsApp Widget */}
-<div className="fixed right-5 bottom-5 z-50 flex flex-col items-end gap-3">
-  {/* Quick Chat Popover Card */}
-  {waOpen && (
-    <div className="w-80 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl animate-in fade-in slide-in-from-bottom-3 duration-200">
-      {/* Card Header */}
-      <div className="flex items-center justify-between bg-emerald-600 px-4 py-3.5 text-white">
-        <div className="flex items-center gap-2.5">
-          <span className="relative flex size-9 items-center justify-center rounded-full bg-white/20">
-            <MessageCircle className="size-5" />
-            <span className="absolute right-0 bottom-0 size-2.5 rounded-full border-2 border-emerald-600 bg-lime-300" />
-          </span>
-          <div>
-            <p className="text-sm font-bold leading-tight">Admin PasarBone</p>
-            <p className="text-[11px] text-emerald-100">
-              Online • Balas cepat (08.00–21.00 WITA)
-            </p>
-          </div>
+
+        {/* Category Tabs */}
+        <section
+          aria-label="Kategori FAQ"
+          className="mb-6 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6"
+        >
+          {FAQ_CATEGORIES.map((cat) => {
+            const Icon = cat.icon;
+            const isActive = activeCategory === cat.id;
+            return (
+              <button
+                key={cat.id}
+                type="button"
+                onClick={() => handleCategoryChange(cat.id)}
+                aria-pressed={isActive}
+                className={`flex items-center gap-2 rounded-xl border px-3.5 py-2.5 text-xs font-semibold transition ${
+                  isActive
+                    ? "border-emerald-600 bg-emerald-600 text-white shadow-sm"
+                    : "border-slate-200 bg-white text-slate-600 hover:border-emerald-300 hover:text-emerald-700"
+                }`}
+              >
+                <Icon className="w-4 h-4 shrink-0" />
+                <span className="min-w-0 flex-1 truncate text-left">
+                  {cat.label}
+                </span>
+                <span
+                  className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                    isActive
+                      ? "bg-white/20 text-white"
+                      : "bg-slate-100 text-slate-500"
+                  }`}
+                >
+                  {categoryCounts[cat.id] ?? 0}
+                </span>
+              </button>
+            );
+          })}
+        </section>
+
+        {/* Result Info + Expand/Collapse All */}
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <p className="text-sm text-slate-600">
+            Menampilkan{" "}
+            <span className="font-semibold text-slate-900">
+              {filteredFaqs.length}
+            </span>{" "}
+            pertanyaan
+            {searchQuery.trim() && (
+              <>
+                {" "}
+                untuk pencarian{" "}
+                <span className="font-semibold text-emerald-700">
+                  &ldquo;{searchQuery.trim()}&rdquo;
+                </span>
+              </>
+            )}
+          </p>
+          {filteredFaqs.length > 0 && (
+            <button
+              type="button"
+              onClick={handleExpandAll}
+              className="rounded-lg border border-emerald-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-emerald-700 transition hover:border-emerald-400 hover:bg-emerald-50"
+            >
+              {allExpanded ? "Tutup Semua" : "Buka Semua"}
+            </button>
+          )}
         </div>
 
-        <button
-          type="button"
-          onClick={() => setWaOpen(false)}
-          aria-label="Tutup chat WhatsApp"
-          className="rounded-lg p-1 text-emerald-100 transition hover:bg-white/15 hover:text-white"
-        >
-          <X className="size-4" />
-        </button>
-      </div>
-
-      {/* Quick Prompt Options */}
-      <div className="space-y-2 bg-slate-50 p-3.5">
-        <p className="text-xs font-medium text-slate-600">
-          Halo! Pilih topik bantuan untuk langsung terhubung ke WhatsApp:
-        </p>
-
-        <div className="space-y-1.5">
-          {QUICK_TOPICS.map((topic, index) => (
+        {/* FAQ List */}
+        {filteredFaqs.length > 0 ? (
+          <div className="space-y-3">
+            {filteredFaqs.map((item) => {
+              const isOpen = openIds.includes(item.id);
+              const categoryLabel =
+                FAQ_CATEGORIES.find((c) => c.id === item.category)?.label ??
+                "Umum";
+              return (
+                <article
+                  key={item.id}
+                  className={`overflow-hidden rounded-2xl border bg-white shadow-sm transition ${
+                    isOpen
+                      ? "border-emerald-300 shadow-emerald-100"
+                      : "border-slate-200 hover:border-emerald-200"
+                  }`}
+                >
+                  <h3>
+                    <button
+                      type="button"
+                      id={`faq-button-${item.id}`}
+                      onClick={() => toggleItem(item.id)}
+                      aria-expanded={isOpen}
+                      aria-controls={`faq-panel-${item.id}`}
+                      className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left"
+                    >
+                      <span className="min-w-0">
+                        <span className="mb-1 inline-block rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-emerald-700">
+                          {categoryLabel}
+                        </span>
+                        <span className="block text-sm font-semibold text-slate-900 sm:text-base">
+                          {item.question}
+                        </span>
+                      </span>
+                      <ChevronDown
+                        className={`w-5 h-5 shrink-0 text-emerald-600 transition-transform duration-200 ${
+                          isOpen ? "rotate-180" : ""
+                        }`}
+                      />
+                    </button>
+                  </h3>
+                  {isOpen && (
+                    <div
+                      id={`faq-panel-${item.id}`}
+                      role="region"
+                      aria-labelledby={`faq-button-${item.id}`}
+                      className="border-t border-slate-100 px-5 py-4 text-sm leading-relaxed text-slate-600"
+                    >
+                      {item.answer}
+                    </div>
+                  )}
+                </article>
+              );
+            })}
+          </div>
+        ) : (
+          <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center">
+            <HelpCircle className="mx-auto mb-3 w-10 h-10 text-slate-300" />
+            <p className="text-sm font-semibold text-slate-800">
+              Tidak ada pertanyaan yang cocok
+            </p>
+            <p className="mt-1 text-xs text-slate-500">
+              Coba kata kunci lain atau pilih kategori &ldquo;Semua Topik&rdquo;.
+              Masih bingung? Tanyakan langsung ke admin kami.
+            </p>
             <a
-              key={index}
-              href={buildWaLink(topic)}
+              href={buildWaLink(
+                `Halo Admin PasarBone, saya ingin bertanya${
+                  searchQuery.trim()
+                    ? ` terkait: "${searchQuery.trim()}"`
+                    : " seputar layanan PasarBone."
+                }`
+              )}
               target="_blank"
               rel="noopener noreferrer"
-              className="block rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 transition hover:border-emerald-400 hover:bg-emerald-50/60 hover:text-emerald-800"
+              className="mt-4 inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-emerald-700"
             >
-              {topic}
+              <MessageCircle className="w-4 h-4" />
+              Tanya Admin via WhatsApp
             </a>
-          ))}
-        </div>
-
-        <a
-          href={buildWaLink("Halo Admin PasarBone, saya ingin bertanya.")}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-semibold text-white shadow-xs transition hover:bg-emerald-700"
-        >
-          <MessageCircle className="size-4" />
-          Mulai Chat Langsung
-        </a>
+          </div>
+        )}
       </div>
-    </div>
-  )}
 
-  {/* Floating Trigger Button */}
-  <button
-    type="button"
-    onClick={() => setWaOpen((prev) => !prev)}
-    aria-label="Chat WhatsApp PasarBone"
-    className="group inline-flex items-center gap-2.5 rounded-full bg-emerald-600 px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-emerald-600/30 transition hover:scale-105 hover:bg-emerald-700 active:scale-95"
-  >
-    <span className="relative flex size-6 items-center justify-center">
-      {waOpen ? (
-        <X className="size-5" />
-      ) : (
-        <>
-          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-white/40 opacity-75" />
-          <MessageCircle className="relative size-5" />
-        </>
-      )}
-    </span>
-    <span className="hidden sm:inline">Chat WhatsApp</span>
-  </button>
-</div>
+      {/* Floating WhatsApp Widget */}
+      <div className="fixed right-5 bottom-5 z-50 flex flex-col items-end gap-3">
+        {/* Quick Chat Popover Card */}
+        {waOpen && (
+          <div className="w-80 max-w-[calc(100vw-2.5rem)] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl animate-in fade-in slide-in-from-bottom-3 duration-200">
+            {/* Card Header */}
+            <div className="flex items-center justify-between bg-emerald-600 px-4 py-3.5 text-white">
+              <div className="flex items-center gap-2.5">
+                <span className="relative flex w-9 h-9 items-center justify-center rounded-full bg-white/20">
+                  <MessageCircle className="w-5 h-5" />
+                  <span className="absolute right-0 bottom-0 w-2.5 h-2.5 rounded-full border-2 border-emerald-600 bg-lime-300" />
+                </span>
+                <div>
+                  <p className="text-sm font-bold leading-tight">
+                    Admin PasarBone
+                  </p>
+                  <p className="text-[11px] text-emerald-100">
+                    Online • Balas cepat (08.00–21.00 WITA)
+                  </p>
+                </div>
+              </div>
 
+              <button
+                type="button"
+                onClick={() => setWaOpen(false)}
+                aria-label="Tutup chat WhatsApp"
+                className="rounded-lg p-1 text-emerald-100 transition hover:bg-white/15 hover:text-white"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="max-h-[70vh] space-y-3 overflow-y-auto bg-slate-50 p-3.5">
+              {/* Quick Prompt Options */}
+              <div className="space-y-1.5">
+                <p className="text-xs font-medium text-slate-600">
+                  Pilih topik cepat untuk langsung terhubung ke WhatsApp:
+                </p>
+                {WHATSAPP_QUICK_TOPICS.map((topic, index) => (
+                  <a
+                    key={index}
+                    href={buildWaLink(topic)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="block rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 transition hover:border-emerald-400 hover:bg-emerald-50/60 hover:text-emerald-800"
+                  >
+                    {topic}
+                  </a>
+                ))}
+              </div>
+
+              {/* Custom Message Form */}
+              <div className="space-y-2 rounded-xl border border-slate-200 bg-white p-3">
+                <p className="text-xs font-semibold text-slate-700">
+                  Atau tulis pesan sendiri
+                </p>
+
+                <label
+                  htmlFor="wa-topic"
+                  className="block text-[11px] font-medium text-slate-500"
+                >
+                  Topik bantuan
+                </label>
+                <select
+                  id="wa-topic"
+                  value={waTopic}
+                  onChange={(e) => setWaTopic(e.target.value)}
+                  className="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs text-slate-700 outline-none transition focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100"
+                >
+                  {WHATSAPP_TOPICS.map((topic) => (
+                    <option key={topic} value={topic}>
+                      {topic}
+                    </option>
+                  ))}
+                </select>
+
+                <label
+                  htmlFor="wa-message"
+                  className="block text-[11px] font-medium text-slate-500"
+                >
+                  Detail (opsional)
+                </label>
+                <textarea
+                  id="wa-message"
+                  rows={2}
+                  value={waMessage}
+                  onChange={(e) => setWaMessage(e.target.value)}
+                  placeholder="Contoh: No. invoice INV-2026-00123"
+                  className="w-full resize-none rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs text-slate-700 placeholder:text-slate-400 outline-none transition focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100"
+                />
+
+                <button
+                  type="button"
+                  onClick={handleSendWhatsApp}
+                  className="mt-1 flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:bg-emerald-700"
+                >
+                  <Send className="w-4 h-4" />
+                  Kirim via WhatsApp
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Floating Trigger Button */}
+        <button
+          type="button"
+          onClick={() => setWaOpen((prev) => !prev)}
+          aria-label="Chat WhatsApp PasarBone"
+          aria-expanded={waOpen}
+          className="group inline-flex items-center gap-2.5 rounded-full bg-emerald-600 px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-emerald-600/30 transition hover:scale-105 hover:bg-emerald-700 active:scale-95"
+        >
+          <span className="relative flex w-6 h-6 items-center justify-center">
+            {waOpen ? (
+              <X className="w-5 h-5" />
+            ) : (
+              <>
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-white/40 opacity-75" />
+                <MessageCircle className="relative w-5 h-5" />
+              </>
+            )}
+          </span>
+          <span className="hidden sm:inline">Chat WhatsApp</span>
+        </button>
+      </div>
     </main>
-  )
+  );
 }
