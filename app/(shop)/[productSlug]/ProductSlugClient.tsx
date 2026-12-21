@@ -483,7 +483,7 @@ export default function ProductSlugClient({ product }: { product: Product }) {
                 type="button"
                 onClick={handleAddToCart}
                 disabled={isOutOfStock || !activeItem}
-                className={`inline-flex h-12 flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl px-6 text-sm font-semibold transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 ${
+                className={`inline-flex h-12 min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xl px-6 text-sm font-semibold whitespace-nowrap transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto sm:flex-1 ${
                   addedFeedback
                     ? "bg-emerald-600 text-white"
                     : "bg-zinc-950 text-white hover:bg-zinc-800"
