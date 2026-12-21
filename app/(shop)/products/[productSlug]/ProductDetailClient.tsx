@@ -166,7 +166,7 @@ export default function ProductDetailClient({
                     transformOrigin: origin,
                     transform: isZoomed ? "scale(2)" : "scale(1)",
                   }}
-                  className="object-contain p-2 transition-transform duration-300 ease-out"
+                  className="object-cover p-2 transition-transform duration-300 ease-out"
                 />
               )}
             </div>
@@ -316,59 +316,96 @@ export default function ProductDetailClient({
                 </div>
 
                 {/* Tombol Quantity & Add to Cart */}
-                <div className="flex items-center gap-4 border-t border-zinc-200 pt-4">
-                  <div className="flex items-center rounded-lg border border-zinc-300 bg-white">
+                {/* Tombol Quantity, Add to Cart & Pesan via WhatsApp */}
+                <div className="flex flex-col gap-3 border-t border-zinc-200 pt-4">
+                  <div className="flex items-center gap-4">
+                    <div className="flex items-center rounded-lg border border-zinc-300 bg-white">
+                      <button
+                        type="button"
+                        onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                        disabled={quantity <= 1}
+                        className="cursor-pointer px-3 py-2 text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-black disabled:cursor-not-allowed disabled:opacity-40"
+                      >
+                        −
+                      </button>
+                      <span className="px-4 py-2 text-sm font-semibold text-black">
+                        {quantity}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setQuantity((q) => Math.min(selectedItem.stokItem, q + 1))
+                        }
+                        disabled={quantity >= selectedItem.stokItem}
+                        className="cursor-pointer px-3 py-2 text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-black disabled:cursor-not-allowed disabled:opacity-40"
+                      >
+                        +
+                      </button>
+                    </div>
+                
                     <button
                       type="button"
-                      onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                      disabled={quantity <= 1}
-                      className="cursor-pointer px-3 py-2 text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-black disabled:cursor-not-allowed disabled:opacity-40"
+                      onClick={onButtonClick}
+                      disabled={selectedItem.stokItem <= 0}
+                      className={`inline-flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg border px-6 py-3 text-sm font-semibold transition-all duration-300 active:scale-[0.96] disabled:cursor-not-allowed ${
+                        isAdded
+                          ? "scale-[1.01] border-emerald-100/50 bg-emerald-600 font-bold text-white shadow-md"
+                          : "border-black bg-black text-white hover:bg-zinc-800 hover:shadow-md disabled:border-zinc-200 disabled:bg-zinc-200 disabled:text-zinc-400"
+                      }`}
                     >
-                      −
-                    </button>
-                    <span className="px-4 py-2 text-sm font-semibold text-black">
-                      {quantity}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setQuantity((q) => Math.min(selectedItem.stokItem, q + 1))
-                      }
-                      disabled={quantity >= selectedItem.stokItem}
-                      className="cursor-pointer px-3 py-2 text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-black disabled:cursor-not-allowed disabled:opacity-40"
-                    >
-                      +
+                      {isAdded ? (
+                        <>
+                          <Check className="h-4 w-4 animate-bounce stroke-[2.5]" />
+                          <span>Berhasil Ditambahkan!</span>
+                        </>
+                      ) : (
+                        <>
+                          <ShoppingBag className="h-4 w-4" />
+                          <span>
+                            {selectedItem.stokItem <= 0
+                              ? "Stok Habis"
+                              : `Tambah ke Keranjang (${formatRibuan(subtotal)})`}
+                          </span>
+                        </>
+                      )}
                     </button>
                   </div>
-
-                  <button
-                    type="button"
-                    onClick={onButtonClick}
-                    disabled={selectedItem.stokItem <= 0}
-                    className={`inline-flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg border px-6 py-3 text-sm font-semibold transition-all duration-300 active:scale-[0.96] disabled:cursor-not-allowed ${
-                      isAdded
-                        ? "scale-[1.01] border-emerald-100/50 text-black font-bold shadow-md bg-emerald-600"
-                        : "border-black bg-black text-white hover:bg-zinc-800 hover:shadow-md disabled:border-zinc-200 disabled:bg-zinc-200 disabled:text-zinc-400"
+                
+                  {/* Tombol Pesan via WhatsApp */}
+                  <a
+                    href={
+                      selectedItem.stokItem > 0
+                        ? `https://wa.me{encodeURIComponent(
+                            `Halo, saya ingin memesan:\n- Produk: ${selectedItem.namaItem || selectedItem.name}\n- Jumlah: ${quantity}\n- Total: Rp ${formatRibuan(subtotal)}`
+                          )}`
+                        : undefined
+                    }
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-disabled={selectedItem.stokItem <= 0}
+                    onClick={(e) => {
+                      if (selectedItem.stokItem <= 0) e.preventDefault();
+                    }}
+                    className={`inline-flex w-full items-center justify-center gap-2 rounded-lg border px-6 py-3 text-sm font-semibold transition-all duration-300 ${
+                      selectedItem.stokItem <= 0
+                        ? "cursor-not-allowed border-zinc-200 bg-zinc-100 text-zinc-400"
+                        : "cursor-pointer border-[#25D366] bg-[#25D366] text-white hover:bg-[#1ebe5d] hover:shadow-md active:scale-[0.98]"
                     }`}
                   >
-                    {isAdded ? (
-                      <>
-                        <Check className="h-4 w-4 stroke-[2.5] animate-bounce" />
-                        <span>Berhasil Ditambahkan!</span>
-                      </>
-                    ) : (
-                      <>
-                        <ShoppingBag className="h-4 w-4" />
-                        <span>
-                          {selectedItem.stokItem <= 0
-                            ? "Stok Habis"
-                            : `Tambah ke Keranjang (${formatRibuan(subtotal)})`}
-                        </span>
-                      </>
-                    )}
-                  </button>
+                    {/* Ikon WhatsApp SVG */}
+                    <svg
+                      xmlns="http://w3.org"
+                      viewBox="0 0 24 24"
+                      fill="currentColor"
+                      className="h-4 w-4"
+                    >
+                      <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z" />
+                    </svg>
+                    <span>
+                      {selectedItem.stokItem <= 0 ? "Stok Habis" : "Pesan via WhatsApp"}
+                    </span>
+                  </a>
                 </div>
-              </div>
             </div>
             {/* ---- */}
             </div>
