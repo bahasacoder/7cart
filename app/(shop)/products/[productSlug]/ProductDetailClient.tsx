@@ -17,7 +17,7 @@ import {
 
 // Nomor WhatsApp toko (format internasional tanpa "+", mis. "6281234567890").
 // Biarkan kosong agar WhatsApp meminta pembeli memilih kontak tujuan.
-const STORE_WHATSAPP_NUMBER = "";
+const STORE_WHATSAPP_NUMBER = "6285211190139";
 
 interface ProductDetailClientProps {
   product: Product;
