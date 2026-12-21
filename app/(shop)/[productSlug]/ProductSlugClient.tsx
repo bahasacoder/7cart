@@ -506,7 +506,7 @@ export default function ProductSlugClient({ product }: { product: Product }) {
                 href={whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex h-12 items-center justify-center gap-2 rounded-xl border border-zinc-200 bg-white px-6 text-sm font-semibold text-zinc-950 transition hover:border-zinc-950"
+                className="inline-flex h-12 items-center justify-center gap-2 rounded-xl border border-zinc-200 bg-[#25D366] px-6 text-sm font-semibold text-zinc-950 transition hover:border-emerald-950"
               >
                 <MessageCircle className="h-4 w-4" />
                 Pesan via WhatsApp
