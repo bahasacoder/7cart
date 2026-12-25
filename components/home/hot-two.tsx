@@ -1,17 +1,16 @@
-"use client"
-import { useState } from "react";
-import { AirVent } from "lucide-react";
-import { ShoppingBag, Sparkles, Check } from "lucide-react";
+"use client";
+
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { useDispatch } from "react-redux";
-import { addItemToCart } from "@/lib/features/cart/cartSlice"; // Sesuaikan path cartSlice Anda
-import { generateCartId, formatRibuan, formatRupiah } from "@/lib/functions/generalApp";
-
+import { AnimatePresence, motion } from "framer-motion";
+import { Check, ShoppingBag, Sparkles } from "lucide-react";
 import { Swiper, SwiperSlide } from "swiper/react";
-import { Pagination, Navigation } from "swiper/modules";
+import { A11y, Keyboard, Pagination } from "swiper/modules";
 import "swiper/css";
 import "swiper/css/pagination";
-import "swiper/css/navigation";
+import { addItemToCart } from "@/lib/features/cart/cartSlice"; // Sesuaikan path cartSlice Anda
+import { generateCartId, formatRupiah } from "@/lib/functions/generalApp";
 
 export interface ProductItem {
   id: number;
@@ -23,10 +22,9 @@ export interface ProductItem {
   namaItem: string;
   hargaItem: number;
   nilaiDiskon: number;
-  imagesItem: string[];
+  imagesItem?: string[];
   description: string;
   badge: string;
-  bgAccent: string;
   quantity?: number;
 }
 
@@ -39,12 +37,14 @@ const PRODUCTS: ProductItem[] = [
     categories: ["doc", "ayam"],
     idItem: "ITEM-bb4928e1",
     namaItem: "doc",
-    hargaItem: 10000, // Diubah ke number agar tidak NaN saat kalkulasi
+    hargaItem: 10000,
     nilaiDiskon: 0,
     description: "DOC ayam kampung asli, sehat, dan natural",
-    imagesItem: ["https://res.cloudinary.com/dv31qjkfz/image/upload/v1798240844/Healthy_Chicks_Farm_Promotion.png", "https://res.cloudinary.com/dv31qjkfz/image/upload/v1798240955/20261226_061359.jpg",],
+    imagesItem: [
+      "https://res.cloudinary.com/dv31qjkfz/image/upload/v1798240844/Healthy_Chicks_Farm_Promotion.png",
+      "https://res.cloudinary.com/dv31qjkfz/image/upload/v1798240955/20261226_061359.jpg",
+    ],
     badge: "Best Seller",
-    bgAccent: "bg-amber-50/70",
     quantity: 1,
   },
   {
@@ -55,213 +55,261 @@ const PRODUCTS: ProductItem[] = [
     categories: ["cemilan", "kripik"],
     idItem: "ITEM-aab9cfca",
     namaItem: "1 Pcs",
-    hargaItem: 5000, // Diubah ke number agar tidak NaN saat kalkulasi
+    hargaItem: 5000,
     nilaiDiskon: 0,
-    description: "Kripik Pisang Original ",
-    imagesItem: ["https://res.cloudinary.com/dv31qjkfz/image/upload/v1798240948/Rustic_Banana_Chips_Still_Life.png", "https://res.cloudinary.com/dv31qjkfz/image/upload/v1798240957/20261226_064632.jpg"],
+    description: "Kripik Pisang Original",
+    imagesItem: [
+      "https://res.cloudinary.com/dv31qjkfz/image/upload/v1798240948/Rustic_Banana_Chips_Still_Life.png",
+      "https://res.cloudinary.com/dv31qjkfz/image/upload/v1798240957/20261226_064632.jpg",
+    ],
     badge: "New Arrival",
-    bgAccent: "bg-emerald-50/70",
     quantity: 1,
   },
 ];
 
 export default function HotTwoProducts() {
   const dispatch = useDispatch();
-  const [idList, setIdList] = useState<string>(() => generateCartId("LIST"));
-  const [itemProduct, setItemProduct] = useState<any[]>([]);
+
   // State untuk efek animasi tombol per produk & notifikasi toast
   const [addedItemId, setAddedItemId] = useState<string | null>(null);
   const [toastProduct, setToastProduct] = useState<string | null>(null);
 
- const handleAddToCart = (product: ProductItem, hargaAkhir: number) => {
-   const newIdList = generateCartId("LIST");
-   setIdList(newIdList);
-    const qty = 1; // Default quantity 1 saat klik dari kartu produk
-    const hargaItemNum = Number(product.hargaItem);
-    const hargaDiskon = (hargaItemNum * product.nilaiDiskon) / 100;
-    const totalHargaItem = hargaItemNum * qty;
-   // HARGA LIST === SUB TOTAL
-   
-      const nextProductState = {
-         productName: product.productName,
-         productImage: product.imagesItem[0] ?? "", // Ambil gambar pertama dari array imagesItem
-         hargaItem: hargaItemNum,
-         hargaDiskon: hargaDiskon,
-         nilaiDiskon: product.nilaiDiskon,
-         quantity: qty, // default=1
-         idItem: product.idItem,
-         totalHargaItem: totalHargaItem, // hargaItem * Qty
-         hargaList: Number(hargaAkhir) * qty, // (hargaItem - hargaDiskon) * Qty
-         idList: newIdList,
-         // idList: Str_Random(4), // Generate a new random idList for each product added to the cart
-      };
-    const newItemProduct = [...itemProduct, nextProductState];
-        setItemProduct(newItemProduct);
-     const cartProduct = {
-          ...nextProductState,
-          id: newIdList,
-      } as unknown as Parameters<typeof addItemToCart>[0];
+  // Simpan timer agar klik beruntun tidak saling memotong animasi/toast
+  const addedTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-        console.log('addItemToCart', cartProduct)
-        console.log('idList', idList)
-     // Kirim data ke Redux Store
+  useEffect(() => {
+    return () => {
+      if (addedTimerRef.current) clearTimeout(addedTimerRef.current);
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    };
+  }, []);
+
+  const handleAddToCart = (product: ProductItem, hargaAkhir: number) => {
+    const idList = generateCartId("LIST");
+    const qty = 1; // Default quantity 1 saat klik dari kartu produk
+
+    const hargaItemNum = Number(product.hargaItem) || 0;
+    const nilaiDiskon = Number(product.nilaiDiskon) || 0;
+    const hargaDiskon = (hargaItemNum * nilaiDiskon) / 100;
+    const totalHargaItem = hargaItemNum * qty;
+
+    const cartProduct = {
+      id: idList,
+      idList,
+      idProduct: product.idProduct,
+      productSlug: product.productSlug,
+      idItem: product.idItem,
+      productName: product.productName,
+      namaItem: product.namaItem,
+      productImage: product.imagesItem?.[0] ?? "",
+      hargaItem: hargaItemNum,
+      hargaDiskon,
+      nilaiDiskon,
+      quantity: qty,
+      totalHargaItem, // hargaItem * qty
+      hargaList: (Number(hargaAkhir) || 0) * qty, // (hargaItem - hargaDiskon) * qty
+    } as unknown as Parameters<typeof addItemToCart>[0];
+
+    // Kirim data ke Redux Store
     dispatch(addItemToCart(cartProduct));
-   
-    // Picu animasi tombol & toast notifikasi
+
+    // Picu animasi tombol & toast notifikasi (reset timer sebelumnya)
+    if (addedTimerRef.current) clearTimeout(addedTimerRef.current);
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+
     setAddedItemId(product.idItem);
     setToastProduct(`${product.productName} (${product.namaItem})`);
 
-    setTimeout(() => {
-      setAddedItemId((prev) => (prev === product.idItem ? null : prev));
-    }, 1500);
-
-    setTimeout(() => {
-      setToastProduct(null);
-    }, 2500);
+    addedTimerRef.current = setTimeout(() => setAddedItemId(null), 1500);
+    toastTimerRef.current = setTimeout(() => setToastProduct(null), 2500);
   };
 
   return (
-    <section className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-24">
+    <section className="mx-auto w-full max-w-7xl px-4 py-16 sm:px-6 md:py-24 lg:px-8">
       {/* Section Header */}
-      <div className="text-center max-w-2xl mx-auto mb-12 md:mb-16">
-        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold tracking-wide uppercase bg-indigo-50 text-indigo-600 mb-3">
-          <Sparkles className="w-3.5 h-3.5" />
-          Featured Selection
-        </span>
-        <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-zinc-900">
-          New Hot Products
-        </h2>
-        <p className="mt-3 text-base sm:text-lg text-zinc-500">
+      <div className="mb-10 flex flex-col gap-5 border-b border-black pb-8 sm:mb-12 lg:mb-14 lg:flex-row lg:items-end lg:justify-between">
+        <div className="max-w-xl">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-black px-3 py-1 text-xs font-semibold tracking-wide text-white">
+            <Sparkles className="h-3.5 w-3.5" />
+            Featured selection
+          </span>
+          <h2 className="mt-4 text-3xl leading-[1.05] font-bold tracking-tight text-black sm:text-4xl lg:text-5xl">
+            New Hot Products
+          </h2>
+        </div>
+        <p className="max-w-md text-base text-zinc-600 lg:pb-1 lg:text-right lg:text-lg">
           Handcrafted local delicacies made with authentic ingredients.
         </p>
       </div>
 
       {/* Responsive Product Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-10">
-        {PRODUCTS.map((product) => {
-  const isAdded = addedItemId === product.idItem;
-  const hargaAkhir =
-    product.hargaItem - (product.hargaItem * product.nilaiDiskon) / 100;
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 lg:gap-8">
+        {PRODUCTS.map((product, productIdx) => {
+          const isAdded = addedItemId === product.idItem;
 
-  return (
-    <div
-      key={product.id}
-      className="group relative flex flex-col sm:flex-row bg-white rounded-3xl border border-zinc-200/80 shadow-sm hover:shadow-xl hover:border-indigo-100 transition-all duration-300 overflow-hidden"
-    >
-      {/* Image Container */}
-      <div
-        className={`relative w-full sm:w-2/5 min-h-[260px] sm:min-h-full ${product.bgAccent} flex items-center justify-center p-6 overflow-hidden`}
-      >
-        <span className="absolute top-4 left-4 z-10 px-3 py-1 text-xs font-medium bg-white/90 backdrop-blur-sm text-zinc-800 rounded-full shadow-sm">
-          {product.badge}
-        </span>
+          const hargaItem = Number(product.hargaItem) || 0;
+          const nilaiDiskon = Number(product.nilaiDiskon) || 0;
+          const hasDiscount = nilaiDiskon > 0 && nilaiDiskon < 100;
+          const hargaAkhir = hasDiscount
+            ? hargaItem - (hargaItem * nilaiDiskon) / 100
+            : hargaItem;
 
-        <div
-  className="relative h-52 w-44 transition-transform duration-500 group-hover:scale-105"
-  onClick={(e) => {
-    // Mencegah klik pada area slide memicu navigasi halaman detail jika kartu dibungkus <Link>
-    if (product.imagesItem && product.imagesItem.length > 1) {
-      e.stopPropagation();
-    }
-  }}
->
-  {product.imagesItem && product.imagesItem.length > 0 ? (
-    <Swiper
-      modules={[Pagination, Navigation]}
-      slidesPerView={1}
-      spaceBetween={8}
-      loop={product.imagesItem.length > 1}
-      pagination={{
-        clickable: true,
-        dynamicBullets: true,
-      }}
-      className="h-full w-full [&_.swiper-pagination-bullet-active]:!bg-zinc-900 [&_.swiper-pagination]:!bottom-1"
-    >
-      {product.imagesItem.map((imgUrl, index) => (
-        <SwiperSlide key={`${product.idProduct}-img-${index}`}>
-          <div className="relative h-full w-full">
-            <Image
-              src={imgUrl}
-              alt={`${product.productName} - Gambar ${index + 1}`}
-              fill
-              sizes="(max-width: 640px) 176px, 200px"
-              className="object-contain drop-shadow-md"
-              priority={index === 0}
-            />
-          </div>
-        </SwiperSlide>
-      ))}
-    </Swiper>
-  ) : (
-    <Image
-      src="/images/placeholder.png"
-      alt={product.productName}
-      fill
-      sizes="(max-width: 640px) 176px, 200px"
-      className="object-contain drop-shadow-md"
-    />
-  )}
-</div>
+          const images = product.imagesItem ?? [];
+          const hasMultipleImages = images.length > 1;
 
+          return (
+            <article
+              key={product.id}
+              className="group relative flex flex-col overflow-hidden rounded-2xl border border-black/10 bg-white transition-all duration-300 hover:border-black hover:shadow-[6px_6px_0_0_#000] motion-reduce:transition-none lg:flex-row"
+            >
+              {/* Image Container */}
+              <div className="relative w-full shrink-0 border-b border-black/10 bg-white lg:w-[44%] lg:border-r lg:border-b-0">
+                <span className="absolute top-4 left-4 z-10 rounded-full bg-black px-3 py-1 text-[11px] font-semibold tracking-wide text-white">
+                  {product.badge}
+                </span>
+
+                {hasDiscount && (
+                  <span className="absolute top-4 right-4 z-10 rounded-full border border-black bg-white px-2.5 py-1 text-[11px] font-bold text-black">
+                    -{Math.round(nilaiDiskon)}%
+                  </span>
+                )}
+
+                <div
+                  className="relative aspect-[4/3] w-full sm:aspect-[16/10] lg:aspect-auto lg:h-full lg:min-h-[340px]"
+                  onClick={(e) => {
+                    // Cegah geser slide memicu navigasi halaman detail
+                    // jika kartu dibungkus <Link> oleh komponen induk.
+                    if (hasMultipleImages) e.stopPropagation();
+                  }}
+                >
+                  {images.length > 0 ? (
+                    <Swiper
+                      modules={[Pagination, A11y, Keyboard]}
+                      slidesPerView={1}
+                      spaceBetween={8}
+                      loop={hasMultipleImages}
+                      keyboard={{ enabled: true }}
+                      a11y={{
+                        prevSlideMessage: "Gambar sebelumnya",
+                        nextSlideMessage: "Gambar berikutnya",
+                        paginationBulletMessage: "Ke gambar {{index}}",
+                      }}
+                      pagination={{
+                        clickable: true,
+                        dynamicBullets: true,
+                      }}
+                      className="h-full w-full [&_.swiper-pagination]:!bottom-3 [&_.swiper-pagination-bullet]:!bg-zinc-400 [&_.swiper-pagination-bullet-active]:!bg-black [&_.swiper-pagination-bullet-active]:!opacity-100"
+                    >
+                      {images.map((imgUrl, index) => (
+                        <SwiperSlide key={`${product.idProduct}-img-${index}`}>
+                          <div className="relative flex h-full w-full items-center justify-center p-5 sm:p-8">
+                            <Image
+                              src={imgUrl}
+                              alt={`${product.productName} - Gambar ${index + 1}`}
+                              fill
+                              sizes="(max-width: 1024px) 100vw, 280px"
+                              className="object-contain transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none"
+                              priority={productIdx === 0 && index === 0}
+                            />
+                          </div>
+                        </SwiperSlide>
+                      ))}
+                    </Swiper>
+                  ) : (
+                    <div className="relative flex h-full w-full items-center justify-center p-5 sm:p-8">
+                      <Image
+                        src="/images/placeholder.png"
+                        alt={product.productName}
+                        fill
+                        sizes="(max-width: 1024px) 100vw, 280px"
+                        className="object-contain transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none"
+                      />
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Product Details */}
+              <div className="flex w-full flex-1 flex-col justify-between p-6 sm:p-7 lg:p-8">
+                <div>
+                  <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
+                    <h3 className="text-xl font-bold tracking-tight text-black group-hover:underline group-hover:decoration-2 group-hover:underline-offset-4 sm:text-2xl">
+                      {product.productName}
+                    </h3>
+                    <span className="mt-1 shrink-0 rounded-md border border-black/15 px-2.5 py-1 text-xs font-medium text-zinc-700">
+                      {product.namaItem}
+                    </span>
+                  </div>
+
+                  <p className="mt-3 text-sm leading-relaxed text-zinc-600">
+                    {product.description}
+                  </p>
+
+                  <div className="mt-5 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                    <span className="text-2xl font-extrabold tracking-tight text-black">
+                      {formatRupiah(hargaAkhir)}
+                    </span>
+                    {hasDiscount && (
+                      <span className="text-sm text-zinc-400 line-through">
+                        {formatRupiah(hargaItem)}
+                      </span>
+                    )}
+                  </div>
+                </div>
+
+                <div className="mt-6 border-t border-black/10 pt-5">
+                  <button
+                    type="button"
+                    onClick={() => handleAddToCart(product, hargaAkhir)}
+                    className={`inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border px-6 py-3.5 text-sm font-semibold transition-all duration-200 active:scale-[0.98] motion-reduce:transition-none sm:text-base ${
+                      isAdded
+                        ? "border-black bg-white text-black"
+                        : "border-black bg-black text-white hover:bg-zinc-800 active:bg-zinc-800"
+                    }`}
+                  >
+                    {isAdded ? (
+                      <>
+                        <Check className="h-4 w-4 stroke-[2.5]" />
+                        Added to Cart
+                      </>
+                    ) : (
+                      <>
+                        <ShoppingBag className="h-4 w-4" />
+                        Add to Cart
+                      </>
+                    )}
+                  </button>
+                </div>
+              </div>
+            </article>
+          );
+        })}
       </div>
 
-      {/* Product Details */}
-      <div className="flex flex-col justify-between w-full sm:w-3/5 p-6 sm:p-8">
-        <div>
-          <div className="flex items-center justify-between gap-2">
-            <h3 className="text-2xl font-bold text-zinc-900 group-hover:text-indigo-600 transition-colors">
-              {product.productName}
-            </h3>
-            <span className="text-xs font-medium px-2.5 py-1 bg-zinc-100 text-zinc-600 rounded-md">
-              {product.namaItem}
-            </span>
-          </div>
-
-          <p className="mt-2 text-sm text-zinc-500 leading-relaxed">
-            {product.description}
-          </p>
-
-          <div className="mt-4 flex items-baseline gap-2">
-            <span className="text-2xl font-extrabold text-zinc-900">
-              {formatRupiah(hargaAkhir)}
-            </span>
-            {product.nilaiDiskon > 0 && (
-              <span className="text-sm text-zinc-400 line-through">
-                {formatRupiah(product.hargaItem)}
+      {/* Toast Notifikasi */}
+      <AnimatePresence>
+        {toastProduct && (
+          <div className="pointer-events-none fixed inset-x-0 bottom-6 z-50 flex justify-center px-4">
+            <motion.div
+              role="status"
+              aria-live="polite"
+              initial={{ opacity: 0, y: 16, scale: 0.96 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 16, scale: 0.96 }}
+              transition={{ duration: 0.2, ease: "easeOut" }}
+              className="flex max-w-full items-center gap-2.5 rounded-full border border-black bg-black px-5 py-3 text-sm font-semibold text-white shadow-xl"
+            >
+              <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white text-black">
+                <Check className="h-3.5 w-3.5 stroke-[2.5]" />
               </span>
-            )}
+              <span className="truncate">
+                {toastProduct} ditambahkan ke keranjang
+              </span>
+            </motion.div>
           </div>
-        </div>
-
-        <div className="mt-8 pt-4 border-t border-zinc-100">
-          <button
-            type="button"
-            onClick={() => handleAddToCart(product, hargaAkhir)}
-            className={`w-full inline-flex items-center justify-center gap-2 font-semibold py-3.5 px-6 rounded-xl shadow-sm hover:shadow transition-all duration-200 cursor-pointer active:scale-[0.98] ${
-              isAdded
-                ? "bg-emerald-600 hover:bg-emerald-700 text-white"
-                : "bg-indigo-600 hover:bg-indigo-700 text-white"
-            }`}
-          >
-            {isAdded ? (
-              <>
-                <Check className="w-4 h-4" />
-                Added to Cart
-              </>
-            ) : (
-              <>
-                <ShoppingBag className="w-4 h-4" />
-                Add to Cart
-              </>
-            )}
-          </button>
-        </div>
-      </div>
-    </div>
-  );
-})}
-
-      </div>
+        )}
+      </AnimatePresence>
     </section>
   );
 }
