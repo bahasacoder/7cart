@@ -390,21 +390,23 @@ export default function ProductDetailClient({
             </div>
 
             {/* Tombol Quantity, Add to Cart & Pesan via WhatsApp */}
-            <div className="flex flex-col gap-3 border-t border-zinc-200 pt-4">
-              <div className="flex items-center gap-4">
-                <div className="flex items-center rounded-lg border border-zinc-300 bg-white">
+            <div className="flex w-full flex-col gap-3 border-t border-zinc-200 pt-4">
+              {/* Baris 1: Quantity + Add to Cart */}
+              <div className="flex w-full flex-col gap-2.5 sm:flex-row sm:items-center">
+                {/* Quantity Control (Tinggi seragam h-12) */}
+                <div className="flex h-12 w-full shrink-0 items-center justify-between rounded-lg border border-zinc-300 bg-white sm:w-auto sm:justify-start">
                   <button
                     type="button"
                     onClick={() => setQuantity((q) => Math.max(1, q - 1))}
                     disabled={quantity <= 1 || isOutOfStock}
                     aria-label="Kurangi jumlah"
-                    className="inline-flex cursor-pointer items-center px-3 py-2 text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-black disabled:cursor-not-allowed disabled:opacity-40"
+                    className="inline-flex h-full cursor-pointer items-center justify-center px-3.5 text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-black disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     <Minus className="size-4" />
                   </button>
                   <span
                     aria-live="polite"
-                    className="min-w-10 px-2 py-2 text-center text-sm font-semibold text-black"
+                    className="min-w-10 px-2 text-center text-sm font-semibold text-black"
                   >
                     {quantity}
                   </span>
@@ -417,44 +419,44 @@ export default function ProductDetailClient({
                     }
                     disabled={quantity >= selectedItem.stokItem || isOutOfStock}
                     aria-label="Tambah jumlah"
-                    className="inline-flex cursor-pointer items-center px-3 py-2 text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-black disabled:cursor-not-allowed disabled:opacity-40"
+                    className="inline-flex h-full cursor-pointer items-center justify-center px-3.5 text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-black disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     <Plus className="size-4" />
                   </button>
                 </div>
-
+            
+                {/* Tombol Add to Cart */}
                 <button
                   type="button"
                   onClick={onButtonClick}
                   disabled={isOutOfStock || isAdded}
-                  className={`inline-flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg border px-6 py-3 text-sm font-semibold transition-all duration-300 active:scale-[0.96] disabled:cursor-not-allowed ${
+                  className={`inline-flex h-12 w-full flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg border px-4 text-sm font-semibold transition-all duration-300 active:scale-[0.98] disabled:cursor-not-allowed sm:px-6 ${
                     isAdded
-                      ? "scale-[1.01] border-emerald-100/50 bg-emerald-600 font-bold text-white shadow-md"
+                      ? "border-emerald-100/50 bg-emerald-600 font-bold text-white shadow-md"
                       : "border-black bg-black text-white hover:bg-zinc-800 hover:shadow-md disabled:border-zinc-200 disabled:bg-zinc-200 disabled:text-zinc-400"
                   }`}
                 >
                   {isAdded ? (
                     <>
-                      <Check className="h-4 w-4 animate-bounce stroke-[2.5]" />
-                      <span>Berhasil Ditambahkan!</span>
+                      <Check className="h-4 w-4 shrink-0 animate-bounce stroke-[2.5]" />
+                      <span className="truncate">Berhasil Ditambahkan!</span>
                     </>
                   ) : (
                     <>
-                      <ShoppingBag className="h-4 w-4" />
-                      <span>
+                      <ShoppingBag className="h-4 w-4 shrink-0" />
+                      <span className="truncate">
                         {isOutOfStock
                           ? "Stok Habis"
                           : `Tambah ke Keranjang${
-                              quantity > 0
-                                ? ` (Rp ${formatRibuan(subtotal)})`
-                                : ""
+                              quantity > 0 ? ` (Rp ${formatRibuan(subtotal)})` : ""
                             }`}
                       </span>
                     </>
                   )}
                 </button>
               </div>
-
+            
+              {/* Baris 2: Pesan via WhatsApp + Share */}
               <div className="flex w-full flex-col gap-2.5 sm:flex-row sm:items-center">
                 {/* Tombol Pesan via WhatsApp */}
                 <a
@@ -466,13 +468,12 @@ export default function ProductDetailClient({
                   onClick={(e) => {
                     if (isOutOfStock) e.preventDefault();
                   }}
-                  className={`inline-flex h-12 w-full flex-1 items-center justify-center gap-2 rounded-lg border px-6 py-3 text-sm font-semibold transition-all duration-300 ${
+                  className={`inline-flex h-12 w-full flex-1 items-center justify-center gap-2 rounded-lg border px-4 text-sm font-semibold transition-all duration-300 sm:px-6 ${
                     isOutOfStock
                       ? "pointer-events-none cursor-not-allowed border-zinc-200 bg-zinc-100 text-zinc-400"
                       : "cursor-pointer border-[#25D366] bg-[#25D366] text-white hover:bg-[#1ebe5d] hover:shadow-md active:scale-[0.98]"
                   }`}
                 >
-                  {/* Ikon WhatsApp SVG */}
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
                     viewBox="0 0 24 24"
@@ -482,19 +483,20 @@ export default function ProductDetailClient({
                   >
                     <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z" />
                   </svg>
-                  <span>{isOutOfStock ? "Stok Habis" : "Pesan via WhatsApp"}</span>
+                  <span className="truncate">
+                    {isOutOfStock ? "Stok Habis" : "Pesan via WhatsApp"}
+                  </span>
                 </a>
-              
-                {/* Tombol Share Responsif */}
+            
+                {/* Tombol Share Responsif (Lebar sejajar dengan Quantity atau pas di kanan) */}
                 <button
                   type="button"
                   onClick={handleShare}
                   aria-label="Bagikan produk"
-                  className="inline-flex h-12 w-full shrink-0 cursor-pointer items-center justify-center gap-2 rounded-lg border border-zinc-200 bg-white px-4 py-3 text-sm font-semibold text-zinc-700 transition-all duration-300 hover:border-zinc-300 hover:bg-zinc-50 hover:text-zinc-900 active:scale-[0.98] sm:w-auto sm:px-5"
+                  className="inline-flex h-12 w-full shrink-0 cursor-pointer items-center justify-center gap-2 rounded-lg border border-zinc-200 bg-white px-4 text-sm font-semibold text-zinc-700 transition-all duration-300 hover:border-zinc-300 hover:bg-zinc-50 hover:text-zinc-900 active:scale-[0.98] sm:w-auto sm:min-w-[124px] sm:px-5"
                 >
                   {copied ? (
                     <>
-                      {/* Ikon Check SVG */}
                       <svg
                         xmlns="http://www.w3.org/2000/svg"
                         viewBox="0 0 24 24"
@@ -504,7 +506,7 @@ export default function ProductDetailClient({
                         strokeLinecap="round"
                         strokeLinejoin="round"
                         aria-hidden="true"
-                        className="h-4 w-4 text-emerald-600"
+                        className="h-4 w-4 shrink-0 text-emerald-600"
                       >
                         <polyline points="20 6 9 17 4 12" />
                       </svg>
@@ -512,7 +514,6 @@ export default function ProductDetailClient({
                     </>
                   ) : (
                     <>
-                      {/* Ikon Share SVG */}
                       <svg
                         xmlns="http://www.w3.org/2000/svg"
                         viewBox="0 0 24 24"
@@ -522,7 +523,7 @@ export default function ProductDetailClient({
                         strokeLinecap="round"
                         strokeLinejoin="round"
                         aria-hidden="true"
-                        className="h-4 w-4"
+                        className="h-4 w-4 shrink-0"
                       >
                         <circle cx="18" cy="5" r="3" />
                         <circle cx="6" cy="12" r="3" />
@@ -536,6 +537,7 @@ export default function ProductDetailClient({
                 </button>
               </div>
             </div>
+
           </div>
         </div>
       </div>
