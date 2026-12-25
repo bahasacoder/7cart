@@ -430,7 +430,7 @@ export default function ProductDetailClient({
                   type="button"
                   onClick={onButtonClick}
                   disabled={isOutOfStock || isAdded}
-                  className={`inline-flex h-12 w-full flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg border px-4 text-sm font-semibold transition-all duration-300 active:scale-[0.98] disabled:cursor-not-allowed sm:px-6 ${
+                  className={`inline-flex min-h-12 w-full shrink-0 cursor-pointer items-center justify-center gap-2 rounded-lg border px-4 py-3 text-sm font-semibold transition-all duration-300 active:scale-[0.98] disabled:cursor-not-allowed sm:h-12 sm:flex-1 sm:px-6 sm:py-0 ${
                     isAdded
                       ? "border-emerald-100/50 bg-emerald-600 font-bold text-white shadow-md"
                       : "border-black bg-black text-white hover:bg-zinc-800 hover:shadow-md disabled:border-zinc-200 disabled:bg-zinc-200 disabled:text-zinc-400"
@@ -468,7 +468,7 @@ export default function ProductDetailClient({
                   onClick={(e) => {
                     if (isOutOfStock) e.preventDefault();
                   }}
-                  className={`inline-flex h-12 w-full flex-1 items-center justify-center gap-2 rounded-lg border px-4 text-sm font-semibold transition-all duration-300 sm:px-6 ${
+                  className={`inline-flex min-h-12 w-full shrink-0 items-center justify-center gap-2 rounded-lg border px-4 py-3 text-sm font-semibold transition-all duration-300 sm:h-12 sm:flex-1 sm:px-6 sm:py-0 ${
                     isOutOfStock
                       ? "pointer-events-none cursor-not-allowed border-zinc-200 bg-zinc-100 text-zinc-400"
                       : "cursor-pointer border-[#25D366] bg-[#25D366] text-white hover:bg-[#1ebe5d] hover:shadow-md active:scale-[0.98]"
@@ -487,6 +487,7 @@ export default function ProductDetailClient({
                     {isOutOfStock ? "Stok Habis" : "Pesan via WhatsApp"}
                   </span>
                 </a>
+
             
                 {/* Tombol Share Responsif (Lebar sejajar dengan Quantity atau pas di kanan) */}
                 <button
