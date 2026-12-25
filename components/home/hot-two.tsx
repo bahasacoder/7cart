@@ -5,7 +5,13 @@ import { ShoppingBag, Sparkles, Check } from "lucide-react";
 import Image from "next/image";
 import { useDispatch } from "react-redux";
 import { addItemToCart } from "@/lib/features/cart/cartSlice"; // Sesuaikan path cartSlice Anda
-import { generateCartId, formatRibuan, formatRupiah } from "@/lib/functions/generalApp"
+import { generateCartId, formatRibuan, formatRupiah } from "@/lib/functions/generalApp";
+
+import { Swiper, SwiperSlide } from "swiper/react";
+import { Pagination, Navigation } from "swiper/modules";
+import "swiper/css";
+import "swiper/css/pagination";
+import "swiper/css/navigation";
 
 export interface ProductItem {
   id: number;
@@ -36,7 +42,7 @@ const PRODUCTS: ProductItem[] = [
     hargaItem: 25000, // Diubah ke number agar tidak NaN saat kalkulasi
     nilaiDiskon: 0,
     description: "Bahan Telur Ayam • Gurih Rasa (100g)",
-    imagesItem: ["https://res.cloudinary.com/dv31qjkfz/image/upload/v1797775279/image_f87ddab0.jpg",],
+    imagesItem: ["https://res.cloudinary.com/dv31qjkfz/image/upload/v1797775279/image_f87ddab0.jpg", "https://res.cloudinary.com/dv31qjkfz/image/upload/v1797775279/image_f87ddab0.jpg",],
     badge: "Best Seller",
     bgAccent: "bg-amber-50/70",
     quantity: 1,
@@ -52,7 +58,7 @@ const PRODUCTS: ProductItem[] = [
     hargaItem: 25000, // Diubah ke number agar tidak NaN saat kalkulasi
     nilaiDiskon: 0,
     description: "Bahan Ikan Cakalang Pilihan",
-    imagesItem: ["https://res.cloudinary.com/dv31qjkfz/image/upload/v1797775332/image_5fd23940.jpg",],
+    imagesItem: ["https://res.cloudinary.com/dv31qjkfz/image/upload/v1797775332/image_5fd23940.jpg", "https://res.cloudinary.com/dv31qjkfz/image/upload/v1797775332/image_5fd23940.jpg"],
     badge: "New Arrival",
     bgAccent: "bg-emerald-50/70",
     quantity: 1,
@@ -150,15 +156,53 @@ export default function HotTwoProducts() {
           {product.badge}
         </span>
 
-        <div className="relative w-44 h-52 transition-transform duration-500 group-hover:scale-105">
-          <Image
-            src={product.imagesItem[0] ?? "/images/placeholder.png"}
-            alt={product.productName}
-            fill
-            sizes="(max-width: 640px) 176px, 200px"
-            className="object-contain drop-shadow-md"
-          />
-        </div>
+        <div
+  className="relative h-52 w-44 transition-transform duration-500 group-hover:scale-105"
+  onClick={(e) => {
+    // Mencegah klik pada area slide memicu navigasi halaman detail jika kartu dibungkus <Link>
+    if (product.imagesItem && product.imagesItem.length > 1) {
+      e.stopPropagation();
+    }
+  }}
+>
+  {product.imagesItem && product.imagesItem.length > 0 ? (
+    <Swiper
+      modules={[Pagination, Navigation]}
+      slidesPerView={1}
+      spaceBetween={8}
+      loop={product.imagesItem.length > 1}
+      pagination={{
+        clickable: true,
+        dynamicBullets: true,
+      }}
+      className="h-full w-full [&_.swiper-pagination-bullet-active]:!bg-zinc-900 [&_.swiper-pagination]:!bottom-1"
+    >
+      {product.imagesItem.map((imgUrl, index) => (
+        <SwiperSlide key={`${product.idProduct}-img-${index}`}>
+          <div className="relative h-full w-full">
+            <Image
+              src={imgUrl}
+              alt={`${product.productName} - Gambar ${index + 1}`}
+              fill
+              sizes="(max-width: 640px) 176px, 200px"
+              className="object-contain drop-shadow-md"
+              priority={index === 0}
+            />
+          </div>
+        </SwiperSlide>
+      ))}
+    </Swiper>
+  ) : (
+    <Image
+      src="/images/placeholder.png"
+      alt={product.productName}
+      fill
+      sizes="(max-width: 640px) 176px, 200px"
+      className="object-contain drop-shadow-md"
+    />
+  )}
+</div>
+
       </div>
 
       {/* Product Details */}
