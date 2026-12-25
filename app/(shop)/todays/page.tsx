@@ -195,7 +195,7 @@ export default function ProductCatalogPage() {
               Koleksi Pilihan
             </p>
             <h1 className="mt-1 text-2xl font-bold tracking-tight text-zinc-900 sm:text-3xl">
-              Produk Unggulan Minggu Ini
+              Promo Unggulan Minggu Ini
             </h1>
           </div>
           <p className="text-sm text-zinc-500">
