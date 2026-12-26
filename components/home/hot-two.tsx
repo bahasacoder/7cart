@@ -143,8 +143,8 @@ export default function HotTwoProducts() {
         </p>
       </div>
     
-      {/* Responsive Product Grid */}
-      <div className="grid grid-cols-1 gap-6 md:gap-8 lg:grid-cols-2">
+      {/* Responsive Full-Bleed Image Grid */}
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-2 md:gap-8">
         {PRODUCTS.map((product, productIdx) => {
           const isAdded = addedItemId === product.idItem;
     
@@ -161,106 +161,104 @@ export default function HotTwoProducts() {
           return (
             <article
               key={product.id}
-              className="group relative flex flex-col overflow-hidden rounded-3xl border border-zinc-200/80 bg-white shadow-sm shadow-zinc-900/[0.02] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:border-zinc-300 hover:shadow-xl hover:shadow-zinc-900/[0.06] motion-reduce:transition-none sm:flex-row lg:flex-col xl:flex-row"
+              className="group relative flex min-h-[460px] w-full flex-col justify-between overflow-hidden rounded-3xl border border-zinc-200/80 bg-zinc-900 shadow-md shadow-zinc-900/5 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:shadow-2xl hover:shadow-zinc-900/15 motion-reduce:transition-none sm:min-h-[520px] lg:min-h-[560px]"
             >
-              {/* Image Container */}
-              <div className="relative w-full shrink-0 overflow-hidden border-b border-zinc-100 bg-zinc-50/70 sm:w-[44%] sm:border-r sm:border-b-0 lg:w-full lg:border-r-0 lg:border-b xl:w-[46%] xl:border-r xl:border-b-0">
-                {/* Top Badges */}
-                <div className="pointer-events-none absolute inset-x-4 top-4 z-10 flex items-center justify-between gap-2">
-                  {product.badge ? (
-                    <span className="rounded-full bg-zinc-900/90 px-3 py-1 text-[11px] font-medium tracking-wide text-white backdrop-blur-md">
-                      {product.badge}
-                    </span>
-                  ) : (
-                    <span />
-                  )}
+              {/* Full-Bleed Swiper Background Layer */}
+              <div
+                className="absolute inset-0 z-0 h-full w-full"
+                onClick={(e) => {
+                  if (hasMultipleImages) e.stopPropagation();
+                }}
+              >
+                {images.length > 0 ? (
+                  <Swiper
+                    modules={[Pagination, A11y, Keyboard]}
+                    slidesPerView={1}
+                    spaceBetween={0}
+                    grabCursor={hasMultipleImages}
+                    loop={hasMultipleImages}
+                    keyboard={{ enabled: true }}
+                    a11y={{
+                      prevSlideMessage: "Gambar sebelumnya",
+                      nextSlideMessage: "Gambar berikutnya",
+                      paginationBulletMessage: "Ke gambar {{index}}",
+                    }}
+                    pagination={{
+                      clickable: true,
+                      dynamicBullets: true,
+                    }}
+                    className="h-full w-full [&_.swiper-pagination]:!top-5 [&_.swiper-pagination]:!bottom-auto [&_.swiper-pagination-bullet]:!bg-white/60 [&_.swiper-pagination-bullet]:transition-all [&_.swiper-pagination-bullet-active]:!w-5 [&_.swiper-pagination-bullet-active]:!rounded-full [&_.swiper-pagination-bullet-active]:!bg-white [&_.swiper-pagination-bullet-active]:!opacity-100"
+                  >
+                    {images.map((imgUrl, index) => (
+                      <SwiperSlide key={`${product.idProduct}-img-${index}`}>
+                        <div className="relative h-full w-full">
+                          <Image
+                            src={imgUrl}
+                            alt={`${product.productName} - Gambar ${index + 1}`}
+                            fill
+                            sizes="(max-width: 768px) 100vw, 50vw"
+                            className="object-cover object-center transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105 motion-reduce:transition-none"
+                            priority={productIdx === 0 && index === 0}
+                          />
+                        </div>
+                      </SwiperSlide>
+                    ))}
+                  </Swiper>
+                ) : (
+                  <Image
+                    src="/images/placeholder.png"
+                    alt={product.productName}
+                    fill
+                    sizes="(max-width: 768px) 100vw, 50vw"
+                    className="object-cover object-center transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105 motion-reduce:transition-none"
+                  />
+                )}
     
-                  {hasDiscount && (
-                    <span className="rounded-full border border-zinc-200/80 bg-white/90 px-2.5 py-1 text-[11px] font-semibold text-zinc-900 shadow-xs backdrop-blur-md">
-                      -{Math.round(nilaiDiskon)}%
-                    </span>
-                  )}
-                </div>
-    
-                <div
-                  className="relative aspect-[4/3] w-full sm:aspect-auto sm:h-full sm:min-h-[290px] lg:aspect-[16/10] lg:min-h-0 xl:aspect-auto xl:min-h-[340px]"
-                  onClick={(e) => {
-                    if (hasMultipleImages) e.stopPropagation();
-                  }}
-                >
-                  {images.length > 0 ? (
-                    <Swiper
-                      modules={[Pagination, A11y, Keyboard]}
-                      slidesPerView={1}
-                      spaceBetween={8}
-                      grabCursor={hasMultipleImages}
-                      loop={hasMultipleImages}
-                      keyboard={{ enabled: true }}
-                      a11y={{
-                        prevSlideMessage: "Gambar sebelumnya",
-                        nextSlideMessage: "Gambar berikutnya",
-                        paginationBulletMessage: "Ke gambar {{index}}",
-                      }}
-                      pagination={{
-                        clickable: true,
-                        dynamicBullets: true,
-                      }}
-                      className="h-full w-full [&_.swiper-pagination]:!bottom-3 [&_.swiper-pagination-bullet]:!bg-zinc-400/70 [&_.swiper-pagination-bullet]:transition-all [&_.swiper-pagination-bullet-active]:!w-4 [&_.swiper-pagination-bullet-active]:!rounded-full [&_.swiper-pagination-bullet-active]:!bg-zinc-900 [&_.swiper-pagination-bullet-active]:!opacity-100"
-                    >
-                      {images.map((imgUrl, index) => (
-                        <SwiperSlide key={`${product.idProduct}-img-${index}`}>
-                          <div className="relative flex h-full w-full items-center justify-center p-7 sm:p-8">
-                            <Image
-                              src={imgUrl}
-                              alt={`${product.productName} - Gambar ${index + 1}`}
-                              fill
-                              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 44vw, 300px"
-                              className="object-contain p-5 drop-shadow-sm transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105 motion-reduce:transition-none sm:p-6"
-                              priority={productIdx === 0 && index === 0}
-                            />
-                          </div>
-                        </SwiperSlide>
-                      ))}
-                    </Swiper>
-                  ) : (
-                    <div className="relative flex h-full w-full items-center justify-center p-7 sm:p-8">
-                      <Image
-                        src="/images/placeholder.png"
-                        alt={product.productName}
-                        fill
-                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 44vw, 300px"
-                        className="object-contain p-5 transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105 motion-reduce:transition-none sm:p-6"
-                      />
-                    </div>
-                  )}
-                </div>
+                {/* Smooth Gradient Scrim for Contrast & Legibility */}
+                <div className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-t from-black/90 via-black/35 to-black/15" />
               </div>
     
-              {/* Product Details */}
-              <div className="flex w-full flex-1 flex-col justify-between p-6 sm:p-7 lg:p-8">
-                <div>
-                  {/* Optional Category Pill */}
+              {/* Top Floating Badges */}
+              <div className="pointer-events-none relative z-10 flex items-center justify-between gap-2 p-5 sm:p-6">
+                {product.badge ? (
+                  <span className="rounded-full border border-white/15 bg-black/55 px-3.5 py-1 text-xs font-medium tracking-wide text-white backdrop-blur-md">
+                    {product.badge}
+                  </span>
+                ) : (
+                  <span />
+                )}
+    
+                {hasDiscount && (
+                  <span className="rounded-full bg-white/95 px-3 py-1 text-xs font-bold text-zinc-950 shadow-sm backdrop-blur-md">
+                    -{Math.round(nilaiDiskon)}%
+                  </span>
+                )}
+              </div>
+    
+              {/* Bottom Floating Product Info & CTA */}
+              <div className="pointer-events-none relative z-10 mt-auto flex flex-col gap-4 p-5 sm:p-6 lg:p-7">
+                <div className="rounded-2xl border border-white/15 bg-black/45 p-4 backdrop-blur-md sm:p-5">
                   {product.categories && product.categories.length > 0 && (
-                    <p className="mb-2 text-xs font-medium tracking-wider text-zinc-400 uppercase">
+                    <p className="mb-1.5 text-[11px] font-medium tracking-wider text-zinc-300 uppercase">
                       {product.categories.join(" • ")}
                     </p>
                   )}
     
                   <div className="flex items-start justify-between gap-3">
-                    <h3 className="text-xl font-semibold tracking-tight text-zinc-900 transition-colors duration-300 group-hover:text-zinc-700 sm:text-2xl">
+                    <h3 className="text-xl font-semibold tracking-tight text-white sm:text-2xl">
                       {product.productName}
                     </h3>
-                    <span className="mt-0.5 shrink-0 rounded-full bg-zinc-100 px-3 py-1 text-xs font-medium text-zinc-600">
+                    <span className="mt-0.5 shrink-0 rounded-full border border-white/20 bg-white/15 px-3 py-1 text-xs font-medium text-white">
                       {product.namaItem}
                     </span>
                   </div>
     
-                  <p className="mt-2.5 line-clamp-2 text-sm leading-relaxed text-zinc-500">
+                  <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-zinc-200">
                     {product.description}
                   </p>
     
-                  <div className="mt-5 flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
-                    <span className="text-2xl font-bold tracking-tight text-zinc-950">
+                  <div className="mt-4 flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
+                    <span className="text-2xl font-bold tracking-tight text-white">
                       {formatRupiah(hargaAkhir)}
                     </span>
                     {hasDiscount && (
@@ -269,30 +267,31 @@ export default function HotTwoProducts() {
                       </span>
                     )}
                   </div>
-                </div>
     
-                <div className="mt-6 border-t border-zinc-100 pt-5">
-                  <button
-                    type="button"
-                    onClick={() => handleAddToCart(product, hargaAkhir)}
-                    className={`inline-flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-2xl border px-6 py-3 text-sm font-medium transition-all duration-300 active:scale-[0.98] motion-reduce:transition-none ${
-                      isAdded
-                        ? "border-emerald-600 bg-emerald-600 text-white shadow-sm shadow-emerald-600/20"
-                        : "border-zinc-900 bg-zinc-900 text-white hover:bg-zinc-800 hover:shadow-md hover:shadow-zinc-900/10"
-                    }`}
-                  >
-                    {isAdded ? (
-                      <>
-                        <Check className="h-4 w-4 stroke-[2.5]" />
-                        <span>Added to Cart</span>
-                      </>
-                    ) : (
-                      <>
-                        <ShoppingBag className="h-4 w-4" />
-                        <span>Add to Cart</span>
-                      </>
-                    )}
-                  </button>
+                  {/* Interactive Button (pointer-events-auto so swipe still works around it) */}
+                  <div className="pointer-events-auto mt-4 border-t border-white/15 pt-4">
+                    <button
+                      type="button"
+                      onClick={() => handleAddToCart(product, hargaAkhir)}
+                      className={`inline-flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xl border px-6 py-3 text-sm font-semibold transition-all duration-300 active:scale-[0.98] motion-reduce:transition-none ${
+                        isAdded
+                          ? "border-emerald-500 bg-emerald-500 text-white shadow-lg shadow-emerald-500/25"
+                          : "border-white bg-white text-zinc-950 hover:bg-zinc-100 hover:shadow-lg"
+                      }`}
+                    >
+                      {isAdded ? (
+                        <>
+                          <Check className="h-4 w-4 stroke-[2.5]" />
+                          <span>Added to Cart</span>
+                        </>
+                      ) : (
+                        <>
+                          <ShoppingBag className="h-4 w-4" />
+                          <span>Add to Cart</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
                 </div>
               </div>
             </article>
@@ -324,6 +323,7 @@ export default function HotTwoProducts() {
         )}
       </AnimatePresence>
     </section>
+
 
     
   );
