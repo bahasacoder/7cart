@@ -115,7 +115,7 @@ const HeroSection = ({ menudata }: { menudata: MenuData[] }) => {
 
           {/* Kolom Kanan: Carousel Gambar Utama */}
           <Carousel
-            className='w-full lg:col-span-2'
+            className="w-full lg:col-span-2"
             setApi={setMainApi}
             plugins={[plugin.current]}
             opts={{
@@ -126,13 +126,13 @@ const HeroSection = ({ menudata }: { menudata: MenuData[] }) => {
               {menudata.map((item) => (
                 <CarouselItem
                   key={item.id}
-                  className='flex w-full items-center justify-center'
+                  className="flex w-full items-center justify-center"
                 >
-                  <div className='relative flex aspect-square w-60 items-center justify-center sm:w-72 md:w-80 lg:w-full lg:max-w-[380px]'>
+                  <div className="relative flex aspect-square w-full items-center justify-center overflow-hidden rounded-2xl md:w-80 lg:w-full lg:max-w-[380px]">
                     <img
                       src={item.img}
                       alt={item.imgAlt}
-                      className='size-full object-contain drop-shadow-md transition-transform duration-300'
+                      className="size-full object-cover transition-transform duration-300 md:object-contain md:drop-shadow-md"
                     />
                   </div>
                 </CarouselItem>
