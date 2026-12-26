@@ -128,58 +128,63 @@ export default function HotTwoProducts() {
   return (
     <section className="mx-auto w-full max-w-7xl px-4 py-16 sm:px-6 md:py-24 lg:px-8">
       {/* Section Header */}
-      <div className="mb-10 flex flex-col gap-5 border-b border-black pb-8 sm:mb-12 lg:mb-14 lg:flex-row lg:items-end lg:justify-between">
+      <div className="mb-10 flex flex-col gap-4 border-b border-zinc-200/80 pb-8 sm:mb-12 lg:mb-14 lg:flex-row lg:items-end lg:justify-between">
         <div className="max-w-xl">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-black px-3 py-1 text-xs font-semibold tracking-wide text-white">
-            <Sparkles className="h-3.5 w-3.5" />
-            Featured selection
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-zinc-200 bg-zinc-50 px-3.5 py-1 text-xs font-medium tracking-wide text-zinc-700">
+            <Sparkles className="h-3.5 w-3.5 text-zinc-900" />
+            Featured Selection
           </span>
-          <h2 className="mt-4 text-3xl leading-[1.05] font-bold tracking-tight text-black sm:text-4xl lg:text-5xl">
+          <h2 className="mt-4 text-3xl font-semibold tracking-tight text-zinc-950 sm:text-4xl lg:text-5xl">
             New Hot Products
           </h2>
         </div>
-        <p className="max-w-md text-base text-zinc-600 lg:pb-1 lg:text-right lg:text-lg">
+        <p className="max-w-md text-sm leading-relaxed text-zinc-500 sm:text-base lg:pb-1 lg:text-right">
           Handcrafted local delicacies made with authentic ingredients.
         </p>
       </div>
-
+    
       {/* Responsive Product Grid */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 lg:gap-8">
+      <div className="grid grid-cols-1 gap-6 md:gap-8 lg:grid-cols-2">
         {PRODUCTS.map((product, productIdx) => {
           const isAdded = addedItemId === product.idItem;
-
+    
           const hargaItem = Number(product.hargaItem) || 0;
           const nilaiDiskon = Number(product.nilaiDiskon) || 0;
           const hasDiscount = nilaiDiskon > 0 && nilaiDiskon < 100;
           const hargaAkhir = hasDiscount
             ? hargaItem - (hargaItem * nilaiDiskon) / 100
             : hargaItem;
-
+    
           const images = product.imagesItem ?? [];
           const hasMultipleImages = images.length > 1;
-
+    
           return (
             <article
               key={product.id}
-              className="group relative flex flex-col overflow-hidden rounded-2xl border border-black/10 bg-white transition-all duration-300 hover:border-black hover:shadow-[6px_6px_0_0_#000] motion-reduce:transition-none lg:flex-row"
+              className="group relative flex flex-col overflow-hidden rounded-3xl border border-zinc-200/80 bg-white shadow-sm shadow-zinc-900/[0.02] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:border-zinc-300 hover:shadow-xl hover:shadow-zinc-900/[0.06] motion-reduce:transition-none sm:flex-row lg:flex-col xl:flex-row"
             >
               {/* Image Container */}
-              <div className="relative w-full shrink-0 border-b border-black/10 bg-white lg:w-[44%] lg:border-r lg:border-b-0">
-                <span className="absolute top-4 left-4 z-10 rounded-full bg-black px-3 py-1 text-[11px] font-semibold tracking-wide text-white">
-                  {product.badge}
-                </span>
-
-                {hasDiscount && (
-                  <span className="absolute top-4 right-4 z-10 rounded-full border border-black bg-white px-2.5 py-1 text-[11px] font-bold text-black">
-                    -{Math.round(nilaiDiskon)}%
-                  </span>
-                )}
-
+              <div className="relative w-full shrink-0 overflow-hidden border-b border-zinc-100 bg-zinc-50/70 sm:w-[44%] sm:border-r sm:border-b-0 lg:w-full lg:border-r-0 lg:border-b xl:w-[46%] xl:border-r xl:border-b-0">
+                {/* Top Badges */}
+                <div className="pointer-events-none absolute inset-x-4 top-4 z-10 flex items-center justify-between gap-2">
+                  {product.badge ? (
+                    <span className="rounded-full bg-zinc-900/90 px-3 py-1 text-[11px] font-medium tracking-wide text-white backdrop-blur-md">
+                      {product.badge}
+                    </span>
+                  ) : (
+                    <span />
+                  )}
+    
+                  {hasDiscount && (
+                    <span className="rounded-full border border-zinc-200/80 bg-white/90 px-2.5 py-1 text-[11px] font-semibold text-zinc-900 shadow-xs backdrop-blur-md">
+                      -{Math.round(nilaiDiskon)}%
+                    </span>
+                  )}
+                </div>
+    
                 <div
-                  className="relative aspect-[4/3] w-full sm:aspect-[16/10] lg:aspect-auto lg:h-full lg:min-h-[340px]"
+                  className="relative aspect-[4/3] w-full sm:aspect-auto sm:h-full sm:min-h-[290px] lg:aspect-[16/10] lg:min-h-0 xl:aspect-auto xl:min-h-[340px]"
                   onClick={(e) => {
-                    // Cegah geser slide memicu navigasi halaman detail
-                    // jika kartu dibungkus <Link> oleh komponen induk.
                     if (hasMultipleImages) e.stopPropagation();
                   }}
                 >
@@ -188,6 +193,7 @@ export default function HotTwoProducts() {
                       modules={[Pagination, A11y, Keyboard]}
                       slidesPerView={1}
                       spaceBetween={8}
+                      grabCursor={hasMultipleImages}
                       loop={hasMultipleImages}
                       keyboard={{ enabled: true }}
                       a11y={{
@@ -199,17 +205,17 @@ export default function HotTwoProducts() {
                         clickable: true,
                         dynamicBullets: true,
                       }}
-                      className="h-full w-full [&_.swiper-pagination]:!bottom-3 [&_.swiper-pagination-bullet]:!bg-zinc-400 [&_.swiper-pagination-bullet-active]:!bg-black [&_.swiper-pagination-bullet-active]:!opacity-100"
+                      className="h-full w-full [&_.swiper-pagination]:!bottom-3 [&_.swiper-pagination-bullet]:!bg-zinc-400/70 [&_.swiper-pagination-bullet]:transition-all [&_.swiper-pagination-bullet-active]:!w-4 [&_.swiper-pagination-bullet-active]:!rounded-full [&_.swiper-pagination-bullet-active]:!bg-zinc-900 [&_.swiper-pagination-bullet-active]:!opacity-100"
                     >
                       {images.map((imgUrl, index) => (
                         <SwiperSlide key={`${product.idProduct}-img-${index}`}>
-                          <div className="relative flex h-full w-full items-center justify-center p-5 sm:p-8">
+                          <div className="relative flex h-full w-full items-center justify-center p-7 sm:p-8">
                             <Image
                               src={imgUrl}
                               alt={`${product.productName} - Gambar ${index + 1}`}
                               fill
-                              sizes="(max-width: 1024px) 100vw, 280px"
-                              className="object-contain transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none"
+                              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 44vw, 300px"
+                              className="object-contain p-5 drop-shadow-sm transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105 motion-reduce:transition-none sm:p-6"
                               priority={productIdx === 0 && index === 0}
                             />
                           </div>
@@ -217,66 +223,73 @@ export default function HotTwoProducts() {
                       ))}
                     </Swiper>
                   ) : (
-                    <div className="relative flex h-full w-full items-center justify-center p-5 sm:p-8">
+                    <div className="relative flex h-full w-full items-center justify-center p-7 sm:p-8">
                       <Image
                         src="/images/placeholder.png"
                         alt={product.productName}
                         fill
-                        sizes="(max-width: 1024px) 100vw, 280px"
-                        className="object-contain transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none"
+                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 44vw, 300px"
+                        className="object-contain p-5 transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105 motion-reduce:transition-none sm:p-6"
                       />
                     </div>
                   )}
                 </div>
               </div>
-
+    
               {/* Product Details */}
               <div className="flex w-full flex-1 flex-col justify-between p-6 sm:p-7 lg:p-8">
                 <div>
-                  <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
-                    <h3 className="text-xl font-bold tracking-tight text-black group-hover:underline group-hover:decoration-2 group-hover:underline-offset-4 sm:text-2xl">
+                  {/* Optional Category Pill */}
+                  {product.categories && product.categories.length > 0 && (
+                    <p className="mb-2 text-xs font-medium tracking-wider text-zinc-400 uppercase">
+                      {product.categories.join(" • ")}
+                    </p>
+                  )}
+    
+                  <div className="flex items-start justify-between gap-3">
+                    <h3 className="text-xl font-semibold tracking-tight text-zinc-900 transition-colors duration-300 group-hover:text-zinc-700 sm:text-2xl">
                       {product.productName}
                     </h3>
-                    <span className="mt-1 shrink-0 rounded-md border border-black/15 px-2.5 py-1 text-xs font-medium text-zinc-700">
+                    <span className="mt-0.5 shrink-0 rounded-full bg-zinc-100 px-3 py-1 text-xs font-medium text-zinc-600">
                       {product.namaItem}
                     </span>
                   </div>
-
-                  <p className="mt-3 text-sm leading-relaxed text-zinc-600">
+    
+                  <p className="mt-2.5 line-clamp-2 text-sm leading-relaxed text-zinc-500">
                     {product.description}
                   </p>
-
-                  <div className="mt-5 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                    <span className="text-2xl font-extrabold tracking-tight text-black">
+    
+                  <div className="mt-5 flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
+                    <span className="text-2xl font-bold tracking-tight text-zinc-950">
                       {formatRupiah(hargaAkhir)}
                     </span>
                     {hasDiscount && (
-                      <span className="text-sm text-zinc-400 line-through">
+                      <span className="text-sm font-normal text-zinc-400 line-through">
                         {formatRupiah(hargaItem)}
                       </span>
                     )}
                   </div>
                 </div>
-
-                <div className="mt-6 border-t border-black/10 pt-5">
+    
+                <div className="mt-6 border-t border-zinc-100 pt-5">
                   <button
                     type="button"
                     onClick={() => handleAddToCart(product, hargaAkhir)}
-                    className={`inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border px-6 py-3.5 text-sm font-semibold transition-all duration-200 active:scale-[0.98] motion-reduce:transition-none sm:text-base ${
+                    className={`inline-flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-2xl border px-6 py-3 text-sm font-medium transition-all duration-300 active:scale-[0.98] motion-reduce:transition-none ${
                       isAdded
-                        ? "border-black bg-white text-black"
-                        : "border-black bg-black text-white hover:bg-zinc-800 active:bg-zinc-800"
+                        ? "border-emerald-600 bg-emerald-600 text-white shadow-sm shadow-emerald-600/20"
+                        : "border-zinc-900 bg-zinc-900 text-white hover:bg-zinc-800 hover:shadow-md hover:shadow-zinc-900/10"
                     }`}
                   >
                     {isAdded ? (
                       <>
                         <Check className="h-4 w-4 stroke-[2.5]" />
-                        Added to Cart
+                        <span>Added to Cart</span>
                       </>
                     ) : (
                       <>
                         <ShoppingBag className="h-4 w-4" />
-                        Add to Cart
+                        <span>Add to Cart</span>
                       </>
                     )}
                   </button>
@@ -286,7 +299,7 @@ export default function HotTwoProducts() {
           );
         })}
       </div>
-
+    
       {/* Toast Notifikasi */}
       <AnimatePresence>
         {toastProduct && (
@@ -297,10 +310,10 @@ export default function HotTwoProducts() {
               initial={{ opacity: 0, y: 16, scale: 0.96 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 16, scale: 0.96 }}
-              transition={{ duration: 0.2, ease: "easeOut" }}
-              className="flex max-w-full items-center gap-2.5 rounded-full border border-black bg-black px-5 py-3 text-sm font-semibold text-white shadow-xl"
+              transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+              className="flex max-w-full items-center gap-3 rounded-full border border-zinc-800/80 bg-zinc-900/95 px-5 py-3 text-sm font-medium text-white shadow-2xl backdrop-blur-md"
             >
-              <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white text-black">
+              <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-500 text-white">
                 <Check className="h-3.5 w-3.5 stroke-[2.5]" />
               </span>
               <span className="truncate">
@@ -311,5 +324,7 @@ export default function HotTwoProducts() {
         )}
       </AnimatePresence>
     </section>
+
+    
   );
 }
